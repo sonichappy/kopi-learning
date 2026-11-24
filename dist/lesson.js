@@ -65,6 +65,10 @@ function showWords(target, sentence, detail){
      selected?.removeAttribute('aria-pressed');selected=button;
      button.setAttribute('aria-pressed','true');
      detail.textContent=token+'　'+entry[0]+'。'+entry[1];speak(token);
+     if(token.toLowerCase()==='pulang'){
+       const rule=document.createElement('a');
+       rule.href='alphabet.html?from='+(at+1)+'#ng';rule.textContent='学习 ng 的读音';detail.append(rule);
+     }
      const found=lookupWord(token);
      if(found){
        const link=document.createElement('a');link.href=wordUrl(found.set,found.term)+'&from='+(at+1);

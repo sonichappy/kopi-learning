@@ -23,12 +23,34 @@ function directory(){
    el('entries').append(link);
  }
 }
+function questionPractice(){
+ const box=document.createElement('section');box.className='numberHero';
+ const title=document.createElement('h2');title.textContent='哪个，还是哪些？';
+ const task=document.createElement('p'),feedback=document.createElement('p');
+ feedback.setAttribute('role','status');
+ const items=group.items.filter(w=>['yang mana','yang mana saja','apa saja'].includes(w[0]));
+ const prompts=['面前摆着两杯咖啡，请客人选一杯。','桌上有几种咖啡，问客人想要其中哪些。','看到咖啡店的招牌，想问店里有哪些咖啡。'];
+ let index=0;
+ const next=document.createElement('button');next.textContent='换一题';
+ next.onclick=()=>{index=(index+1)%items.length;task.textContent=prompts[index];feedback.textContent=''};
+ task.textContent=prompts[0];box.append(title,task);
+ for(const item of items){
+   const button=document.createElement('button');button.textContent=item[0];
+   button.onclick=()=>{
+     if(item!==items[index]){feedback.textContent=item[2]+' 再试一次。';return}
+     feedback.textContent=item[3]+' '+item[4];record(item[0]);play(audioUrl(item[3]));
+   };
+   box.append(button);
+ }
+ box.append(feedback,next);el('entries').append(box);
+}
 function collection(){
  document.title=group.name+' · 词汇库';el('heading').textContent=group.name;
  el('back').href=cardOrigin?'study.html?card='+from:'words.html';
  el('back').textContent=cardOrigin?'‹ 返回原学习卡':'‹ 词汇库';
  el('rates').hidden=false;
  if(set==='numbers'&&!cardOrigin){el('back').href=wordUrl('numbers');el('back').textContent='‹ 数字'}
+ if(set==='questions')questionPractice();
  const entries=[];
  function select(index){
    const term=group.items[index][0];
@@ -49,7 +71,8 @@ function collection(){
      const hear=document.createElement('button');hear.textContent='听例句';hear.onclick=()=>play(audioUrl(example));
      const link=document.createElement('a');link.href='study.html?'+new URLSearchParams({card,set,word:term});
      link.textContent='去咖啡厅练'+(card===4?'这句':'这一轮')+' ›';
-     panel.append(label,phrase,trans,hear,link);
+     panel.append(label,phrase,trans,hear);
+     if(card)panel.append(link);
    }
    toggle.onclick=()=>select(index);listen.onclick=()=>{select(index);play(audioUrl(term))};
    row.append(toggle,listen,panel);entries.push({toggle,panel,row});el('entries').append(row);

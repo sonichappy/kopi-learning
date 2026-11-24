@@ -12,6 +12,9 @@ const wordSets={
  ]},
  questions:{name:'疑问词',icon:'?',sample:'apa · siapa · berapa',items:[
  ['apa','什么','询问物品、内容或事情。','Mau pesan apa?','想点什么？',1],
+ ['yang mana','哪个','yang 指代要选的对象，mana 询问是哪一个。','Mau yang mana?','您要哪个？'],
+ ['yang mana saja','哪些（从已有选项中挑）','在 yang mana 后加 saja，邀请对方列出选择。','Mau yang mana saja?','您想要哪些？'],
+ ['apa saja','有哪些（询问种类）','apa 问内容，saja 提示可以列举多项。','Ada kopi apa saja?','有哪些咖啡？'],
  ['siapa','谁','询问人物。Siapa nama Anda? 意为“您叫什么名字？”'],
  ['berapa','多少','询问数量或金额。','Berapa harganya?','多少钱？',4],
  ['di mana','在哪里','di 表示位置，mana 用来提问。Di mana hotelnya? 意为“酒店在哪里？”'],

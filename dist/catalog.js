@@ -16,12 +16,22 @@ function renderCatalog(){
    const vocab=lastWord();
    const useWord=vocab && vocab.updated>(recent?.saved.updated||0);
    const resume=Boolean(useWord||recent);
-   get('resumeLabel').hidden=!resume;
+   get('resumeLabel').hidden=false;
    get('bookDrawing').style.display=resume?'':'none';get('cupDrawing').style.display=resume?'none':'';
    get('featureTitle').textContent=useWord?wordSets[vocab.set].name+' · '+(vocab.ruleTitle||vocab.term):recent?recent.name+' · '+recent.cards[recent.saved.card]:'从咖啡厅开始';
    get('featureInfo').textContent=useWord?'词汇学习 · '+wordEntry(vocab.set,vocab.term)[1]:recent?'上次'+(recent.saved.mode==='study'?'学':'听')+'到第 '+(recent.saved.card+1)+' 张卡，共 '+recent.cards.length+' 张':'点单、问价和找零';
    get('featureAction').textContent=resume?'继续学习':'开始学习';
    get('featureAction').href=useWord&&vocab.set==='numbers'&&vocab.view?wordUrl('numbers')+'&view='+encodeURIComponent(vocab.view)+'&n='+encodeURIComponent(vocab.n??''):useWord?wordUrl(vocab.set,vocab.term):recent?.target||available[0].dialogue;
+   try {
+     const sound=JSON.parse(localStorage.getItem('kopi-sound-progress'));
+     if(sound && /^(?:[A-Z]|ng|ny)$/.test(sound.letter) && sound.updated>Math.max(vocab?.updated||0,recent?.saved.updated||0)){
+       get('featureTitle').textContent='字母与发音 · '+sound.letter;
+       get('featureInfo').textContent='上次学习的读音';
+       get('featureAction').textContent='继续学习';
+       get('featureAction').href='alphabet.html#'+sound.letter;
+       get('bookDrawing').style.display='';get('cupDrawing').style.display='none';
+     }
+   } catch {}
    return;
  }
  get('listTitle').textContent=available.length>1?'选择场景':'可学习';

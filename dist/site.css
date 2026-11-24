@@ -23,3 +23,11 @@ footer{position:fixed;z-index:2;bottom:0;left:50%;transform:translateX(-50%);wid
 .hubRow{border:0;border-bottom:1px solid var(--rule);border-radius:0;padding:18px 4px;background:transparent}.hubRow:nth-of-type(even) .courseIcon{background:#f6e8c9;color:#80591d}.catalog .courseIcon{flex:none}.termRow{display:grid;grid-template-columns:1fr auto;align-items:center;border-bottom:1px solid var(--rule);padding:8px 5px;gap:4px}
 .termRow:has([aria-expanded=true]){background:#eaf1e7;border-radius:10px;padding:10px}.termToggle{display:flex;text-align:left;align-items:baseline;gap:15px;flex-wrap:wrap;border:0;font-weight:450;padding:8px}.termToggle b{font-size:1.32rem}.listen{font-size:.88rem;color:var(--jade);padding:5px 9px}.termPanel{grid-column:1/-1;padding:0 9px 10px}.termPanel strong,.termPanel small{display:block}.termPanel strong{font-size:1.25rem}.termPanel a,#wordInfo a{display:inline-block;padding:8px;color:var(--jade)}.lex .speeds{margin:18px 0}.lex #amountLab{padding:20px 0}.lex input{padding:8px;width:8em}.lex [hidden]{display:none}
 .numberRow{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid var(--rule);padding:10px 2px}.numberRow>span{display:grid}.numberRow b{color:var(--jade)}.numberRow button{flex:none}.numberHero,.numberReading{border-radius:12px;padding:18px;background:var(--leaf)}.numberHero h2{font-size:1.7rem;margin:5px 0}.numberReading{font-weight:650;font-size:1.13rem}.lex select{font:inherit;padding:8px}.lex #entries section h2{margin-top:16px}
+
+.home h1{margin-bottom:0;color:#163e2c;font-size:clamp(2rem,8vw,3rem)}
+.brandSub{margin:2px 0 22px;color:#526651;font-size:1.1rem;letter-spacing:.035em}
+.home .feature{min-height:138px;background:linear-gradient(115deg,#e2ead3,#cfdcbf);color:#183f2f;margin-bottom:16px}
+.home .feature p,.home .feature small{color:#385941}.home .drawing{stroke:#547859}
+.home .hubRow{border:1px solid var(--rule);border-radius:16px;padding:15px;background:#fffdf8;margin:10px 0}
+.soundGrid{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 24px}.soundGrid button{min-width:44px;min-height:44px}
+.soundGrid [aria-pressed=true]{background:var(--jade);color:white}.numberHero mark{color:#154c36;background:#cadfae;font-weight:bold}
