@@ -3,3 +3,6 @@
 nav{display:flex;gap:4px;position:sticky;top:0;z-index:2;background:#f4efe4;padding:6px 0}
 nav a{flex:1;padding:9px;text-align:center;color:#28564a;border:1px solid #b8ab97;border-radius:8px;text-decoration:none}
 nav a[aria-current=page]{background:#28564a;color:white}
+#transcript li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;scroll-margin-top:65px}
+#transcript li a,#backToDialogue{color:#28564a;font-size:.9rem;padding:10px 4px}
+#backToDialogue{display:inline-block;margin:5px 0}.card select{max-width:100%}.card #choices{border-top:1px solid #d5c9b6}

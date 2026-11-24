@@ -53,86 +53,6 @@ const vocabulary = {
  ]
 
 };
-const structures = [
- [['（顾客）','省略的主语'],['mau','意愿'],['pesan','动作'],['apa','疑问宾语']],
- [['Saya','主语'],['mau pesan','意愿＋动作'],['satu kopi panas','宾语：数量＋饮品＋温度']],
- [['Di sini','选项一：在店内'],['atau','选择连词'],['dibawa pulang','选项二：打包带走']],
- [['Di sini','选定地点'],['saja.','限定：就好'],['Berapa','询问金额'],['harganya?','所问对象：本单价格']],
- [['Lima belas','15'],['ribu','× 1,000'],['rupiah','货币单位']],
-[
- [
-  "Ini",
-  "递出的钱"
- ],
- [
-  "dua puluh ribu",
-  "金额"
- ]
-],
-[
- [
-  "Kembaliannya",
-  "话题：找零"
- ],
- [
-  "lima ribu",
-  "金额"
- ],
- [
-  "Silakan",
-  "礼貌标记"
- ],
- [
-  "tunggu",
-  "动作"
- ],
- [
-  "sebentar",
-  "时长"
- ]
-],
-[
- [
-  "Baik",
-  "独立应答"
- ]
-],
-[
- [
-  "Ini",
-  "指示"
- ],
- [
-  "kopinya",
-  "所递物品"
- ]
-],
-[
- [
-  "Terima kasih",
-  "固定致谢语"
- ]
-],
-[
- [
-  "Sama-sama",
-  "固定答谢语"
- ]
-]
-];
-const patterns = [
- '店员省略了面对面交谈中明确的“你”。回答时，把 apa 的位置换成要点的饮品。',
- '先说谁想做什么，再说点什么。宾语内部，satu 在名词前，panas 在名词后。',
- '这是省略式选择问句。第一项用地点短语表示堂食，第二项用被动动词短语表示把饮品带走。',
- '这里有两个句子。第一句回应堂食或打包；第二句单独问价，也可以说 Harganya berapa?',
- '这是省略了“价格是”的报价。lima belas ribu＝15 × 1,000；lima puluh ribu＝50 × 1,000。',
-"指着现金说 Ini＋金额；场景明确时可省略 rupiah。",
-"报价句直接把金额放在找零之后。接着用 silakan＋动作礼貌地请对方稍等。",
-"形容词 baik 可以独立成句，表示同意或接受安排。",
-"递东西时用 Ini＋名词，如 Ini kopinya（给您咖啡）。",
-"terima kasih 整体表达谢意，可以单独成句。",
-"sama-sama 是重叠形式，这里整体用来回应感谢。"
-];
 function showWords(target, sentence, detail){
  detail.textContent='';
  const buttons=sentence.match(/[A-Za-z]+/g).map(word=>{
@@ -144,31 +64,10 @@ function showWords(target, sentence, detail){
  });
  target.replaceChildren(...buttons);
 }
-function showStructure(index){
- const two = order.count === 'dua';
- let groups = structures[index];
- let pattern = patterns[index];
- if (index === 1) {
-   groups = [['Saya','主语'],['mau pesan','意愿＋动作'],[order.count+' '+order.drink,'宾语：数量＋饮品']];
-   pattern = 'Saya mau pesan 后接数量和饮品。这里点的是'+drinks[order.drink]+'。';
- } else if (two && index === 4) {
-   groups = [['Tiga puluh','30'],['ribu','× 1,000'],['rupiah','货币单位']];
-   pattern = 'tiga puluh ribu＝30 × 1,000，表示这笔订单的总金额。';
- } else if (two && index === 5) {
-   groups = [['Ini','递出的钱'],['lima puluh ribu','付款金额']];
- } else if (two && index === 6) {
-   groups = [['Kembaliannya','找零'],['dua puluh ribu','金额'],...groups.slice(2)];
- } else if (index === 8 && order.drink === 'teh panas') {
-   groups = [['Ini','指示'],['tehnya','所递饮品']];
-   pattern = '递东西时用 Ini＋名词。这里用 tehnya 指刚点的茶。';
- }
- const parts=groups.map(([phrase,role])=>{
-   const part=document.createElement('span');
-   const label=document.createElement('small');
-   label.textContent=role;
-   part.append(phrase,label);
-   return part;
- });
- el('structure').replaceChildren(...parts);
- el('pattern').textContent=pattern;
-}
+Object.assign(vocabulary,{
+ minum:['喝','动词，此处接疑问宾语 apa。'],pesanannya:['这份订单','pesan（订）＋ -an → pesanan（订单），再加 -nya 指这份订单。'],
+ uangnya:['所付的钱','uang（钱）＋ -nya，指刚递来的钱。'],pas:['正好','在 Uangnya pas 中作谓语，表示金额刚好。'],
+ banyak:['很多','位于 terima kasih 后加强谢意。'],sampai:['直到','sampai jumpa 整体表示再见。'],jumpa:['相见','与 sampai 组成道别语。'],
+ empat:['四','empat puluh＝四十。'],enam:['六','enam puluh＝六十。'],tujuh:['七','tujuh puluh＝七十。'],delapan:['八','delapan puluh＝八十。'],
+ sepuluh:['十','se- 表示一，sepuluh 是十。'],seratus:['一百','se-（一）＋ ratus（百）。']
+});

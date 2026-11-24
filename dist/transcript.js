@@ -1,42 +1,89 @@
-const dialogue = el("dialogue");
-const selection = (order.count+' '+order.drink).replaceAll(' ','-');
-const dialogueStarts = orderCues[selection];
-dialogue.src = selection === 'satu-kopi-panas' ? 'audio/cafe-dialogue.wav?v=checkout4' : 'audio/dialogue-'+selection+'.m4a';
+const dialogue=el('dialogue');
 bindSpeed(dialogue);
-window.addEventListener("pagehide",()=>dialogue.pause());
-const turns = [
- ...lines.slice(0,3),
- ['顾客','Di sini saja.','就在这里喝。'],
- ['顾客','Berapa harganya?','多少钱？'],
- ...lines.slice(4)
-];
-const transcriptRows = turns.map(([role, sentence, meaning], index) => {
- const row = document.createElement('li');
- const button = document.createElement('button');
- const speaker = document.createElement('b');
- const phrase = document.createElement('span');
- const translation = document.createElement('small');
- speaker.textContent = role;
- phrase.lang = 'id';
- phrase.textContent = sentence;
- translation.textContent = meaning;
- button.append(speaker, phrase, translation);
- button.onclick = () => {
-   dialogue.currentTime = dialogueStarts[index];
-   dialogue.play().catch(() => { el('msg').textContent = '请点播放器的播放键继续。'; });
- };
- row.append(button);
- el('transcript').append(row);
- return button;
-});
-function highlightSentence(){
- let current = 0;
- while(current+1 < dialogueStarts.length && dialogueStarts[current+1] <= dialogue.currentTime) current++;
- transcriptRows.forEach((button,index) => {
-   button.setAttribute('aria-current', String(current === index));
+let request=0, trackUrl='', starts=[], rows=[], currentCard=cardIndex();
+const gaps=[.4,.45,.45,.45,.65,.5,.55,1.65,.45,.45,0];
+function highlight(index){
+ rows.forEach(({button},i)=>button.setAttribute('aria-current',String(i===index)));
+ if(rows[index])currentCard=rows[index].card;
+}
+function seek(index){
+ dialogue.currentTime=starts[index];
+ highlight(index);
+}
+function showPosition(){
+ if(!starts.length||dialogue.readyState===0)return;
+ let i=0;
+ while(i+1<starts.length && starts[i+1]<=dialogue.currentTime)i++;
+ highlight(i);
+}
+for(const event of ['timeupdate','seeking','seeked','ended']) dialogue.addEventListener(event,showPosition);
+function transcript(cards){
+ const turns=[];
+ cards.forEach((card,i)=>{
+   const sentences=card.text.match(/[^.?!]+[.?!]/g);
+   const translations=card.zh.match(/[^。？！]+[。？！]/g);
+   sentences.forEach((text,j)=>turns.push({
+     card:i,text:text.trim(),zh:translations.length===sentences.length?translations[j]:card.zh,
+     gap:j+1<sentences.length?.24:gaps[i]
+   }));
  });
+ return turns;
 }
-for(const event of ['play','timeupdate','pause','seeking','seeked','ended','loadedmetadata']){
- dialogue.addEventListener(event,highlightSentence);
+// The course ships uniform mono 44.1 kHz PCM files with a 44-byte WAV header.
+async function assemble(turns){
+ const clips=await Promise.all(turns.map(async({text})=>{
+   const response=await fetch(audioFile(text));
+   if(!response.ok)throw new Error('audio');
+   return new Uint8Array(await response.arrayBuffer());
+ }));
+ const pieces=[],times=[];
+ let bytes=0;
+ clips.forEach((clip,i)=>{
+   times.push(bytes/88200);
+   const samples=clip.subarray(44),pause=new Uint8Array(Math.round(turns[i].gap*44100)*2);
+   pieces.push(samples,pause);
+   bytes+=samples.length+pause.length;
+ });
+ const header=clips[0].slice(0,44),view=new DataView(header.buffer);
+ view.setUint32(4,bytes+36,true);view.setUint32(40,bytes,true);
+ return {times,blob:new Blob([header,...pieces],{type:'audio/wav'})};
 }
-highlightSentence();
+async function render(){
+ const id=++request;
+ dialogue.pause();dialogue.removeAttribute('src');dialogue.load();
+ if(trackUrl){URL.revokeObjectURL(trackUrl);trackUrl=''}
+ starts=[];
+ const turns=transcript(makeCards(order));
+ const initial=Math.max(0,turns.findIndex(t=>t.card===currentCard));
+ rows=turns.map(({card,text,zh},i)=>{
+   const row=document.createElement('li'),button=document.createElement('button');
+   const speaker=document.createElement('b'),phrase=document.createElement('span'),translation=document.createElement('small');
+   speaker.textContent=roleAt(card);phrase.lang='id';phrase.textContent=text;translation.textContent=zh;
+   button.append(speaker,phrase,translation);button.disabled=true;
+   button.onclick=()=>{seek(i);dialogue.play().catch(()=>el('msg').textContent='请点播放器继续。')};
+   const edit=document.createElement('a');edit.href='study.html?card='+(card+1);edit.textContent='编辑本句';
+   edit.setAttribute('aria-label','编辑'+text);
+   row.append(button,edit);
+   return {card,button,row};
+ });
+ el('transcript').replaceChildren(...rows.map(r=>r.row));
+ highlight(initial);
+ if(location.search)rows[initial].row.scrollIntoView({block:'nearest'});
+ el('msg').textContent='正在准备对话音频…';
+ try{
+   const result=await assemble(turns);
+   if(id!==request)return;
+   starts=result.times;
+   dialogue.onloadedmetadata=()=>{
+     if(id!==request)return;
+     seek(initial);rows.forEach(r=>r.button.disabled=false);
+     el('msg').textContent='';
+   };
+   trackUrl=URL.createObjectURL(result.blob);dialogue.src=trackUrl;
+ }catch{
+   if(id===request){el('msg').textContent='音频加载失败。';const retry=document.createElement('button');retry.textContent='重试';retry.onclick=render;el('msg').append(retry)}
+ }
+}
+window.addEventListener('pagehide',()=>dialogue.pause());
+watchOrder(render);
+render();
