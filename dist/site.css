@@ -31,3 +31,13 @@ footer{position:fixed;z-index:2;bottom:0;left:50%;transform:translateX(-50%);wid
 .home .hubRow{border:1px solid var(--rule);border-radius:16px;padding:15px;background:#fffdf8;margin:10px 0}
 .soundGrid{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 24px}.soundGrid button{min-width:44px;min-height:44px}
 .soundGrid [aria-pressed=true]{background:var(--jade);color:white}.numberHero mark{color:#154c36;background:#cadfae;font-weight:bold}
+
+:root{--section-bar:calc(3.75rem + env(safe-area-inset-bottom,0px))}
+body{padding-bottom:var(--section-bar)}
+html{scroll-padding-bottom:var(--section-bar)}
+.sections{position:fixed;z-index:5;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,680px);height:var(--section-bar);padding:3px max(5px,env(safe-area-inset-right)) calc(3px + env(safe-area-inset-bottom)) max(5px,env(safe-area-inset-left));display:grid;grid-template-columns:repeat(4,1fr);gap:3px;border:0;border-top:1px solid var(--rule);background:var(--paper)}
+.sections a{display:grid;place-content:center;justify-items:center;gap:1px;padding:1px;border-radius:9px;color:var(--jade);font-size:.875rem;line-height:1.25}
+.sections svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
+.sections a[aria-current]{background:var(--jade);color:white}
+.sections a[aria-current]:after{content:none}
+footer{bottom:var(--section-bar);padding-bottom:12px}
