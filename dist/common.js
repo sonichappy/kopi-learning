@@ -27,7 +27,7 @@ const fields = [
  ['顾客点单','count','杯数',{satu:'一杯',dua:'两杯'},'drink','饮品',drinks],
  ['询问用餐方式','first','询问顺序',{here:'先问堂食',away:'先问外带'}],
  ['选择并问价','dining','用餐方式',{here:'堂食',away:'外带'}],
- ['店员报价','unit','练习单价',{'15':'15,000 印尼盾','20':'20,000 印尼盾','25':'25,000 印尼盾'}],
+ ['店员报价','unit','练习单价',null],
  ['顾客付款','cash','实付金额',null],
  ['确认收款','confirm','收款回应',null],
  ['顾客回应','reply','回应方式',{brief:'好的',thank:'好的，谢谢'}],
@@ -43,9 +43,13 @@ function optionsFor(o, name, options) {
    const action = paidOf(o) === totalOf(o) ? '确认金额刚好' : '报找零';
    return {brief:action, wait:action+'并请稍等'};
  }
- if (name !== 'cash') return options;
- const total = totalOf(o);
- return Object.fromEntries([['exact','付刚好 · '+rp(total)],...[20,50,100].filter(v=>v>total).map(v=>[String(v),rp(v)])]);
+ return options;
+}
+// Keep both cups, the payment and their rupiah display within exact integer arithmetic.
+const maxCash=Math.floor(Number.MAX_SAFE_INTEGER/1000);
+const maxUnit=Math.floor(maxCash/2);
+function validAmount(value,limit){
+ return /^\d+$/.test(String(value)) && Number(value)>0 && Number(value)<=limit;
 }
 function readOrder(){
  let saved;
@@ -55,22 +59,33 @@ function readOrder(){
    if (options && Object.hasOwn(options,saved?.[key])) o[key]=saved[key];
    if (second && Object.hasOwn(more,saved?.[second])) o[second]=saved[second];
  }
+ if(validAmount(saved?.unit,maxUnit))o.unit=String(Number(saved.unit));
  o.cash=saved?.cash ?? (o.count==='dua'?'50':'20');
- if (!Object.hasOwn(optionsFor(o,'cash'),o.cash)) o.cash='exact';
+ if (!validAmount(o.cash,maxCash)||Number(o.cash)<totalOf(o)) o.cash='exact';
  o.confirm=saved?.confirm==='brief'?'brief':'wait';
  if(saved?.notice && o.cash==='exact')o.notice=true;
  return o;
 }
 let order=readOrder();
-function numberWord(n) {
- const unit=['','satu','dua','tiga','empat','lima','enam','tujuh','delapan','sembilan'];
- if (n===100) return 'seratus';
- if (n===10) return 'sepuluh';
- if (n<10) return unit[n];
- if (n<20) return unit[n-10]+' belas';
- return (unit[Math.floor(n/10)]+' puluh '+unit[n%10]).trim();
+function underThousand(n){
+ const units=['','satu','dua','tiga','empat','lima','enam','tujuh','delapan','sembilan'];
+ if(n<10)return units[n];
+ if(n===10)return 'sepuluh';
+ if(n===11)return 'sebelas';
+ if(n<20)return units[n-10]+' belas';
+ if(n<100)return (units[Math.floor(n/10)]+' puluh '+units[n%10]).trim();
+ const hundreds=Math.floor(n/100);
+ return ((hundreds===1?'seratus':units[hundreds]+' ratus')+' '+underThousand(n%100)).trim();
 }
-const money=n=>numberWord(n)+' ribu';
+function money(thousands){
+ const scales=['ribu','juta','miliar','triliun','kuadriliun'];
+ const parts=[];
+ for(let i=0;thousands>0;i++,thousands=Math.floor(thousands/1000)){
+   const group=thousands%1000;
+   if(group)parts.unshift(group===1&&i===0?'seribu':underThousand(group)+' '+scales[i]);
+ }
+ return parts.join(' ');
+}
 const cap=s=>s[0].toUpperCase()+s.slice(1);
 const audioFile=s=>'audio/'+s.toLowerCase().match(/[a-z]+/g).join('-')+'.wav';
 function makeCards(o){
@@ -88,7 +103,7 @@ function makeCards(o){
  card('Saya mau pesan '+o.count+' '+o.drink+'.','我想点'+(qty===1?'一':'两')+'杯'+drinks[o.drink]+'。',[['Saya','主语'],['mau pesan','意愿＋动作'],[o.count,'数量'],[o.drink,'饮品']],'数量放在饮品前。点两杯也用同一个饮品名称。'),
  card(cap(first)+' atau '+last+'?',o.first==='here'?'堂食还是外带？':'外带还是堂食？',[[first,'选项一'],['atau','还是'],[last,'选项二']],'atau 连接两个选择。di sini 的 di 是地点介词，dibawa 的 di- 是被动前缀。'),
  card(cap(how)+' saja. Berapa harganya?',(dine?'堂食':'外带')+'就好。多少钱？',[[how,'选择'],['saja','限定'],['Berapa','问金额'],['harganya','这笔订单的价格']],'先回答用餐方式，再用 Berapa harganya 单独问价。'),
- card(cap(money(total))+' rupiah.',rp(total)+' 印尼盾。',[[numberWord(total),'数词'],['ribu','乘一千'],['rupiah','货币单位']],rp(o.unit)+' × '+qty+' = '+rp(total)+' 印尼盾。'),
+ card(cap(money(total))+' rupiah.',rp(total)+' 印尼盾。',[[money(total),'应付总额'],['rupiah','货币单位']],rp(o.unit)+' × '+qty+' = '+rp(total)+' 印尼盾。'),
  card('Ini '+money(paid)+'.','给您 '+rp(paid)+' 印尼盾。',[['Ini','指递出的现金'],[money(paid),'实付金额']],'递钱时用 Ini 加金额。应付 '+rp(total)+'，实付 '+rp(paid)+'。'),
  card((change?'Kembaliannya '+money(change)+'.':'Uangnya pas.')+(wait?' Silakan tunggu sebentar.':''),(change?'找您 '+rp(change)+' 印尼盾。':'金额刚好。')+(wait?'请稍等。':''),[...(change?[['Kembaliannya','找零'],[money(change),'金额']]:[['Uangnya','所付的钱'],['pas','正好']]),...(wait?[['Silakan','礼貌邀请'],['tunggu sebentar','稍等片刻']]:[])],rp(paid)+' − '+rp(total)+' = '+rp(change)+' 印尼盾。'),
  card(reply?'Baik, terima kasih.':'Baik.',reply?'好的，谢谢。':'好的。',[['Baik','应答'],...(reply?[['terima kasih','致谢']]:[])],'Baik 单独使用就能表示接受。'),

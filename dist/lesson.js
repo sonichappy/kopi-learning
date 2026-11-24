@@ -71,3 +71,10 @@ Object.assign(vocabulary,{
  empat:['四','empat puluh＝四十。'],enam:['六','enam puluh＝六十。'],tujuh:['七','tujuh puluh＝七十。'],delapan:['八','delapan puluh＝八十。'],
  sepuluh:['十','se- 表示一，sepuluh 是十。'],seratus:['一百','se-（一）＋ ratus（百）。']
 });
+
+Object.assign(vocabulary,{
+ sembilan:['九','sembilan belas＝十九。'],sebelas:['十一','sebelas ribu＝一万一千。'],
+ ratus:['百','dua ratus＝二百。'],seribu:['一千','se-（一）＋ ribu（千），表示一千。'],
+ juta:['百万','satu juta＝一百万。'],miliar:['十亿','satu miliar＝十亿。'],
+ triliun:['万亿','satu triliun＝一万亿。'],kuadriliun:['千万亿','表示 10 的 15 次方。']
+});

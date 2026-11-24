@@ -31,11 +31,7 @@ function transcript(cards){
 }
 // The course ships uniform mono 44.1 kHz PCM files with a 44-byte WAV header.
 async function assemble(turns){
- const clips=await Promise.all(turns.map(async({text})=>{
-   const response=await fetch(audioFile(text));
-   if(!response.ok)throw new Error('audio');
-   return new Uint8Array(await response.arrayBuffer());
- }));
+ const clips=await Promise.all(turns.map(({text,card})=>sentenceClip(text,card)));
  const pieces=[],times=[];
  let bytes=0;
  clips.forEach((clip,i)=>{

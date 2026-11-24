@@ -6,3 +6,5 @@ nav a[aria-current=page]{background:#28564a;color:white}
 #transcript li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;scroll-margin-top:65px}
 #transcript li a,#backToDialogue{color:#28564a;font-size:.9rem;padding:10px 4px}
 #backToDialogue{display:inline-block;margin:5px 0}.card select{max-width:100%}.card #choices{border-top:1px solid #d5c9b6}
+input[inputmode=numeric]{font:inherit;font-variant-numeric:tabular-nums;min-height:44px;padding:8px 12px;border:1px solid #b8ab97;border-radius:8px;width:min(18em,100%);background:#fffaf0;color:inherit}
+#choices:has(input){align-items:center}#amountHint{flex-basis:100%}input[aria-invalid=true]{outline:2px solid #a84a30}
