@@ -5,7 +5,7 @@ bindSpeed(player);
 function speak(sentence){
  const key=sentence.toLowerCase().match(/[a-z]+/g).join('-');
  player.pause();
- player.src='audio/'+key+'.wav?v=studio2';
+ player.src='audio/'+key+'.wav?v=checkout4';
  player.playbackRate=player.defaultPlaybackRate;
  player.preservesPitch=true;
  el('msg').textContent='';

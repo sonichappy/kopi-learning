@@ -5,7 +5,7 @@ const turns = [
  ...lines.slice(0,3),
  ['顾客','Di sini saja.','就在这里喝。'],
  ['顾客','Berapa harganya?','多少钱？'],
- lines[4]
+ ...lines.slice(4)
 ];
 const transcriptRows = turns.map(([role, sentence, meaning], index) => {
  const row = document.createElement('li');
