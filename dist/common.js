@@ -5,17 +5,14 @@ const drinks = {
 };
 const orderKey = 'kopi-course-order';
 function bindSpeed(audio) {
- const select = el('speed');
- function apply() {
-   const rate = Number(select.value);
-   audio.defaultPlaybackRate = rate;
-   audio.playbackRate = rate;
-   audio.preservesPitch = true;
+ const buttons=document.querySelectorAll('[data-rate]');
+ let rate=1;
+ function apply(){
+   audio.defaultPlaybackRate=rate;audio.playbackRate=rate;audio.preservesPitch=true;
+   buttons.forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.rate)===rate)));
  }
- select.addEventListener('change', apply);
- audio.addEventListener('ratechange', () => {
-   if (audio.playbackRate !== Number(select.value)) apply();
- });
+ buttons.forEach(b=>b.onclick=()=>{rate=Number(b.dataset.rate);apply()});
+ audio.addEventListener('ratechange',()=>{if(audio.playbackRate!==rate)apply()});
  apply();
 }
 const defaults = {

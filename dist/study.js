@@ -55,7 +55,9 @@ function amountControl(key,title){
  input.type='text';input.inputMode='numeric';input.autocomplete='off';
  input.setAttribute('aria-describedby',hint.id);
  input.value=key==='unit'?order.unit:String(paidOf(order));
- label.append(title+'（千印尼盾）',input);
+ const box=document.createElement('span'),suffix=document.createElement('span');
+ box.className='amount';suffix.textContent='千印尼盾';box.append(input,suffix);
+ label.append(key==='unit'?'每杯单价':title,box);
  hint.textContent='输入 1 表示 1,000 印尼盾。';
  input.oninput=()=>{
    const value=input.value.trim(),min=key==='unit'?1:totalOf(order);
@@ -85,18 +87,15 @@ function renderChoices(){
      controls.push(...amountControl(key,title));
      continue;
    }
-   const label=document.createElement('label'),select=document.createElement('select');
-   label.append(title);
+   const group=document.createElement('fieldset'),legend=document.createElement('legend');
+   legend.textContent=title;group.append(legend);
    for(const [value,text] of Object.entries(optionsFor(order,key,values))){
-     const option=new Option(text,value);
-     if(value==='exact') select.prepend(option); else select.append(option);
+     const label=document.createElement('label'),radio=document.createElement('input'),caption=document.createElement('span');
+     radio.type='radio';radio.name=key;radio.value=value;radio.checked=value===order[key];
+     radio.onchange=()=>saveChoice(key,value,true);
+     caption.textContent=text;label.append(radio,caption);group.append(label);
    }
-   select.value=order[key];
-   select.onchange=()=>{
-     saveChoice(key,select.value);
-     el('choices').querySelectorAll('select')[i/3].focus({preventScroll:true});
-   };
-   label.append(select);controls.push(label);
+   controls.push(group);
  }
  el('choices').replaceChildren(...controls);
 }
@@ -107,8 +106,9 @@ function render(keepInput=false){
  el('backToDialogue').href=returnLink;
  document.querySelector('nav a').href=returnLink;
  history.replaceState(null,'','?card='+(at+1));
- el('role').textContent=roleAt(at)+' · '+fields[at][0];
- el('line').textContent=card.text;
+ el('role').textContent=fields[at][0];
+ el('progress').value=at+1;
+ el('formula').textContent=at===4?card.note:'';
  el('zh').textContent=card.zh;
  el('page').textContent=(at+1)+' / '+fields.length;
  el('prev').disabled=at===0;
@@ -118,15 +118,15 @@ function render(keepInput=false){
  el('adjustment').textContent=at===5&&order.notice?'原实付金额不足，已改为付刚好。':'';
  if(!keepInput)renderChoices();
  prepareClip(card.text,at,el('normal'));
- showWords(el('words'),card.text,el('wordInfo'));
+ showWords(el('line'),card.text,el('wordInfo'));
  el('structure').replaceChildren(...card.parts.map(([phrase,role])=>{
    const part=document.createElement('span'),label=document.createElement('small');
    label.textContent=role;part.append(phrase,label);return part;
  }));
  el('pattern').textContent=card.note;
 }
-el('prev').onclick=()=>{at--;render()};
-el('next').onclick=()=>{at++;render()};
+el('prev').onclick=()=>{at--;render();scrollTo(0,0)};
+el('next').onclick=()=>{at++;render();scrollTo(0,0)};
 el('normal').onclick=()=>speak(makeCards(order)[at].text);
 el('test').onclick=()=>speak('pesan');
 watchOrder(render);

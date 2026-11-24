@@ -54,15 +54,20 @@ const vocabulary = {
 
 };
 function showWords(target, sentence, detail){
- detail.textContent='';
- const buttons=sentence.match(/[A-Za-z]+/g).map(word=>{
-   const [meaning, explanation]=vocabulary[word.toLowerCase()];
+ detail.textContent='点原句中的词，听发音、看释义。';
+ let selected;
+ target.replaceChildren(...sentence.match(/[a-z]+|[^a-z]+/gi).map(token=>{
+   const entry=vocabulary[token.toLowerCase()];
+   if(!entry)return document.createTextNode(token);
    const button=document.createElement('button');
-   button.textContent=word+' · '+meaning;
-   button.onclick=()=>{detail.textContent=word+'：'+explanation;speak(word)};
+   button.textContent=token;
+   button.onclick=()=>{
+     selected?.removeAttribute('aria-pressed');selected=button;
+     button.setAttribute('aria-pressed','true');
+     detail.textContent=token+'　'+entry[0]+'。'+entry[1];speak(token);
+   };
    return button;
- });
- target.replaceChildren(...buttons);
+ }));
 }
 Object.assign(vocabulary,{
  minum:['喝','动词，此处接疑问宾语 apa。'],pesanannya:['这份订单','pesan（订）＋ -an → pesanan（订单），再加 -nya 指这份订单。'],

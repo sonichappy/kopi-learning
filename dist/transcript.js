@@ -59,6 +59,7 @@ async function render(){
    button.onclick=()=>{seek(i);dialogue.play().catch(()=>el('msg').textContent='请点播放器继续。')};
    const edit=document.createElement('a');edit.href='study.html?card='+(card+1);edit.textContent='编辑本句';
    edit.setAttribute('aria-label','编辑'+text);
+   row.className=card%2?'guest':'staff';
    row.append(button,edit);
    return {card,button,row};
  });
@@ -83,3 +84,20 @@ async function render(){
 window.addEventListener('pagehide',()=>dialogue.pause());
 watchOrder(render);
 render();
+function clock(t){return Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')}
+function updateControls(){
+ const ready=Number.isFinite(dialogue.duration)&&dialogue.duration>0;
+ el('toggle').disabled=el('seek').disabled=!ready;
+ const playing=!dialogue.paused&&!dialogue.ended;
+ el('toggle').textContent=playing?'Ⅱ':'▶';
+ el('toggle').setAttribute('aria-label',playing?'暂停':'播放');
+ el('seek').max=ready?dialogue.duration:0;
+ el('seek').value=dialogue.currentTime;
+ el('elapsed').textContent=clock(dialogue.currentTime||0);
+ el('duration').textContent=clock(ready?dialogue.duration:0);
+}
+el('toggle').onclick=()=>{
+ if(dialogue.paused)dialogue.play().catch(()=>el('msg').textContent='未能播放，请重试。');else dialogue.pause();
+};
+el('seek').oninput=e=>{dialogue.currentTime=Number(e.target.value)};
+for(const event of ['loadedmetadata','timeupdate','play','pause','ended','emptied'])dialogue.addEventListener(event,updateControls);
