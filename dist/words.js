@@ -28,6 +28,7 @@ function collection(){
  el('back').href=cardOrigin?'study.html?card='+from:'words.html';
  el('back').textContent=cardOrigin?'‹ 返回原学习卡':'‹ 词汇库';
  el('rates').hidden=false;
+ if(set==='numbers'&&!cardOrigin){el('back').href=wordUrl('numbers');el('back').textContent='‹ 数字'}
  const entries=[];
  function select(index){
    const term=group.items[index][0];
@@ -71,4 +72,5 @@ async function prepareAmount(){
    button.onclick=()=>{record('rupiah');play(amountUrl)};
  }catch{if(version===amountRequest){button.disabled=false;button.onclick=prepareAmount;el('msg').textContent='点听金额重试加载。'}}
 }
-if(group){collection();if(set==='money'){el('amountLab').hidden=false;el('amount').oninput=prepareAmount;prepareAmount()}}else directory();
+if(set==='numbers' && !query.get('word'))numberLesson();
+else if(group){collection();if(set==='money'){el('amountLab').hidden=false;el('amount').oninput=prepareAmount;prepareAmount()}}else directory();

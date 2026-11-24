@@ -77,8 +77,11 @@ async function sentenceClip(text,card){
    return combineClips(parts,[.24]);
  }
  if(!/ribu|seribu|juta|miliar|triliun|kuadriliun/i.test(text))return fetchClip(audioFile(text));
- const words=text.toLowerCase().match(/[a-z]+/g);
- const voice=card===5?'M2':'F2',urls=[];
+ return numberClip(text,card===5?'M2':'F2');
+}
+async function numberClip(text,voice='F2'){
+ if(text==='nol')return fetchClip(audioFile(text));
+ const words=text.toLowerCase().match(/[a-z]+/g),urls=[];
  for(let i=0;i<words.length;i++){
    let chunk=words[i];
    if(['belas','puluh'].includes(words[i+1]))chunk+='-'+words[++i];
