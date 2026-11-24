@@ -1,0 +1,44 @@
+const vocabulary = {
+ mau:['想要','放在动词前表示意愿。'],pesan:['点、订','点餐口语常用词根 pesan。较正式的 memesan 加上主动动词前缀 meN-，词首 p 在这个形式中脱落。'],apa:['什么','此处询问所点的东西，占据宾语位置。'],
+ saya:['我','礼貌、中性的第一人称，在本句作主语。'],satu:['一','放在饮品名称前，点单时可省略表示杯子的量词。'],dua:['二','替换 satu，饮品名称保持原形。'],kopi:['咖啡','名词，后面可接 panas 说明温度。'],panas:['热的','形容词，在 kopi panas 中修饰前面的 kopi。'],
+ di:['在','地点介词，与后面的地点分写，如 di sini。'],sini:['这里','指靠近说话人的地方。di sini＝在这里，ke sini＝到这里。ini 表示“这、这个”，如 kopi ini＝这杯咖啡。现代用法中把 sini 整体作为地点词学习，无须拆成 s- 和 ini。'],atau:['或者','连接两个可选项。'],dibawa:['被带走','di-（被动前缀）＋ bawa（带）。前缀与动词连写；对照 di sini 中分写的地点介词 di。'],pulang:['回家、回去','跟在 dibawa 后面说明带回去；dibawa pulang 在点单时指打包。'],
+ saja:['就、即可','放在所选项之后，di sini saja 表示“就在这儿”。'],berapa:['多少','询问数量或金额。'],harganya:['它的价格','harga（价格）＋ -nya（附着在词尾，指回双方正在谈的饮品）。'],
+ lima:['五','数词。'],belas:['十几的构词成分','lima belas＝10＋5；dua belas＝10＋2。'],ribu:['千','前面的整个数乘以 1,000。'],rupiah:['印尼盾','货币单位，放在金额之后。'],
+ teh:['茶','teh panas＝热茶。'],americano:['美式咖啡','菜单饮品名，可直接放在数量后。'],es:['冰','es americano 指冰美式，es 放在饮品名前。'],latte:['拿铁','菜单借词，作为一个完整饮品名使用。'],cappuccino:['卡布奇诺','菜单常见的意大利语拼写，作为完整饮品名使用。']
+};
+const structures = [
+ [['（顾客）','省略的主语'],['mau','意愿'],['pesan','动作'],['apa','疑问宾语']],
+ [['Saya','主语'],['mau pesan','意愿＋动作'],['satu kopi panas','宾语：数量＋饮品＋温度']],
+ [['Di sini','选项一：在店内'],['atau','选择连词'],['dibawa pulang','选项二：打包带走']],
+ [['Di sini','选定地点'],['saja.','限定：就好'],['Berapa','询问金额'],['harganya?','所问对象：这杯的价格']],
+ [['Lima belas','15'],['ribu','× 1,000'],['rupiah','货币单位']]
+];
+const patterns = [
+ '店员省略了面对面交谈中明确的“你”。回答时，把 apa 的位置换成要点的饮品。',
+ '先说谁想做什么，再说点什么。宾语内部，satu 在名词前，panas 在名词后。',
+ '这是省略式选择问句。第一项用地点短语表示堂食，第二项用被动动词短语表示把饮品带走。',
+ '这里有两个句子。第一句回应堂食或打包；第二句单独问价，也可以说 Harganya berapa?',
+ '这是省略了“价格是”的报价。lima belas ribu＝15 × 1,000；lima puluh ribu＝50 × 1,000。'
+];
+function showWords(target, sentence, detail){
+ detail.textContent='';
+ const buttons=sentence.match(/[A-Za-z]+/g).map(word=>{
+   const [meaning, explanation]=vocabulary[word.toLowerCase()];
+   const button=document.createElement('button');
+   button.textContent=word+' · '+meaning;
+   button.onclick=()=>{detail.textContent=word+'：'+explanation;speak(word,.72)};
+   return button;
+ });
+ target.replaceChildren(...buttons);
+}
+function showStructure(index){
+ const parts=structures[index].map(([phrase,role])=>{
+   const part=document.createElement('span');
+   const label=document.createElement('small');
+   label.textContent=role;
+   part.append(phrase,label);
+   return part;
+ });
+ el('structure').replaceChildren(...parts);
+ el('pattern').textContent=patterns[index];
+}
