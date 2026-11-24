@@ -1,3 +1,5 @@
+const dialogue = el("dialogue");
+window.addEventListener("pagehide",()=>dialogue.pause());
 const turns = [
  ...lines.slice(0,3),
  ['顾客','Di sini saja.','就在这里喝。'],
