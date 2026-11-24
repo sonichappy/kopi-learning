@@ -1,3 +1,8 @@
+const wordOrigin=new URLSearchParams(location.search);
+const originSet=wordOrigin.get('set'),originTerm=wordOrigin.get('word');
+if(wordEntry(originSet,originTerm)){
+ const back=document.querySelector('.catalogBack');back.href=wordUrl(originSet,originTerm);back.textContent='‹ 返回词条';
+}
 let at=cardIndex(), question=null;
 const player=new Audio();
 window.addEventListener("pagehide",()=>player.pause());
@@ -106,7 +111,7 @@ function render(keepInput=false){
  const returnLink='cafe.html?card='+(at+1);
  el('backToDialogue').href=returnLink;
  document.querySelector('nav a').href=returnLink;
- history.replaceState(null,'','?card='+(at+1));
+ wordOrigin.set('card',at+1);history.replaceState(null,'','?'+wordOrigin);
  el('role').textContent=fields[at][0];
  el('progress').value=at+1;
  el('formula').textContent=at===4?card.note:'';

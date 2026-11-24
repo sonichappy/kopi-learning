@@ -12,12 +12,18 @@ function renderCatalog(){
    return {...scene,saved,target};
  });
  const recent=available.filter(s=>s.saved).sort((a,b)=>b.saved.updated-a.saved.updated)[0];
- get('resumeLabel').hidden=!recent;
- get('bookDrawing').style.display=recent?'':'none';get('cupDrawing').style.display=recent?'none':'';
- get('featureTitle').textContent=recent?recent.name+' · '+recent.cards[recent.saved.card]:'从咖啡厅开始';
- get('featureInfo').textContent=recent?(recent.saved.mode==='study'?'上次学到':'上次听到')+'第 '+(recent.saved.card+1)+' 张卡，共 '+recent.cards.length+' 张':'点单、问价和找零';
- get('featureAction').textContent=recent?'继续学习':'开始学习';
- get('featureAction').href=recent?.target||available[0].dialogue;
+ if(get('featureAction')){
+   const vocab=lastWord();
+   const useWord=vocab && vocab.updated>(recent?.saved.updated||0);
+   const resume=Boolean(useWord||recent);
+   get('resumeLabel').hidden=!resume;
+   get('bookDrawing').style.display=resume?'':'none';get('cupDrawing').style.display=resume?'none':'';
+   get('featureTitle').textContent=useWord?wordSets[vocab.set].name+' · '+vocab.term:recent?recent.name+' · '+recent.cards[recent.saved.card]:'从咖啡厅开始';
+   get('featureInfo').textContent=useWord?'词汇学习 · '+wordEntry(vocab.set,vocab.term)[1]:recent?'上次'+(recent.saved.mode==='study'?'学':'听')+'到第 '+(recent.saved.card+1)+' 张卡，共 '+recent.cards.length+' 张':'点单、问价和找零';
+   get('featureAction').textContent=resume?'继续学习':'开始学习';
+   get('featureAction').href=useWord?wordUrl(vocab.set,vocab.term):recent?.target||available[0].dialogue;
+   return;
+ }
  get('listTitle').textContent=available.length>1?'选择场景':'可学习';
  get('filters').replaceChildren();
  if(available.length>1){

@@ -65,6 +65,11 @@ function showWords(target, sentence, detail){
      selected?.removeAttribute('aria-pressed');selected=button;
      button.setAttribute('aria-pressed','true');
      detail.textContent=token+'　'+entry[0]+'。'+entry[1];speak(token);
+     const found=lookupWord(token);
+     if(found){
+       const link=document.createElement('a');link.href=wordUrl(found.set,found.term)+'&from='+(at+1);
+       link.textContent='查看「'+wordSets[found.set].name+'」词集 ›';detail.append(link);
+     }
    };
    return button;
  }));
