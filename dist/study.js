@@ -4,7 +4,7 @@ window.addEventListener("pagehide",()=>player.pause());
 function speak(sentence,rate=0.88){
  const key=sentence.toLowerCase().match(/[a-z]+/g).join('-');
  player.pause();
- player.src='audio/'+key+'.wav';
+ player.src='audio/'+key+'.wav?v=studio2';
  player.playbackRate=rate/0.88;
  player.preservesPitch=true;
  el('msg').textContent='';
