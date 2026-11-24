@@ -1,4 +1,5 @@
 const vocabulary = {
+ tiga:['三','tiga puluh 是三十。'],tehnya:['这份茶','teh（茶）＋ -nya，指点过的茶。'],
  mau:['想要','放在动词前表示意愿。'],pesan:['点、订','点餐口语常用词根 pesan。较正式的 memesan 加上主动动词前缀 meN-，词首 p 在这个形式中脱落。'],apa:['什么','此处询问所点的东西，占据宾语位置。'],
  saya:['我','礼貌、中性的第一人称，在本句作主语。'],satu:['一','放在饮品名称前，点单时可省略表示杯子的量词。'],dua:['二','替换 satu，饮品名称保持原形。'],kopi:['咖啡','名词，后面可接 panas 说明温度。'],panas:['热的','形容词，在 kopi panas 中修饰前面的 kopi。'],
  di:['在','地点介词，与后面的地点分写，如 di sini。'],sini:['这里','指靠近说话人的地方。di sini＝在这里，ke sini＝到这里。ini 表示“这、这个”，如 kopi ini＝这杯咖啡。现代用法中把 sini 整体作为地点词学习，无须拆成 s- 和 ini。'],atau:['或者','连接两个可选项。'],dibawa:['被带走','di-（被动前缀）＋ bawa（带）。前缀与动词连写；对照 di sini 中分写的地点介词 di。'],pulang:['回家、回去','跟在 dibawa 后面说明带回去；dibawa pulang 在点单时指打包。'],
@@ -56,7 +57,7 @@ const structures = [
  [['（顾客）','省略的主语'],['mau','意愿'],['pesan','动作'],['apa','疑问宾语']],
  [['Saya','主语'],['mau pesan','意愿＋动作'],['satu kopi panas','宾语：数量＋饮品＋温度']],
  [['Di sini','选项一：在店内'],['atau','选择连词'],['dibawa pulang','选项二：打包带走']],
- [['Di sini','选定地点'],['saja.','限定：就好'],['Berapa','询问金额'],['harganya?','所问对象：这杯的价格']],
+ [['Di sini','选定地点'],['saja.','限定：就好'],['Berapa','询问金额'],['harganya?','所问对象：本单价格']],
  [['Lima belas','15'],['ribu','× 1,000'],['rupiah','货币单位']],
 [
  [
@@ -144,7 +145,24 @@ function showWords(target, sentence, detail){
  target.replaceChildren(...buttons);
 }
 function showStructure(index){
- const parts=structures[index].map(([phrase,role])=>{
+ const two = order.count === 'dua';
+ let groups = structures[index];
+ let pattern = patterns[index];
+ if (index === 1) {
+   groups = [['Saya','主语'],['mau pesan','意愿＋动作'],[order.count+' '+order.drink,'宾语：数量＋饮品']];
+   pattern = 'Saya mau pesan 后接数量和饮品。这里点的是'+drinks[order.drink]+'。';
+ } else if (two && index === 4) {
+   groups = [['Tiga puluh','30'],['ribu','× 1,000'],['rupiah','货币单位']];
+   pattern = 'tiga puluh ribu＝30 × 1,000，表示这笔订单的总金额。';
+ } else if (two && index === 5) {
+   groups = [['Ini','递出的钱'],['lima puluh ribu','付款金额']];
+ } else if (two && index === 6) {
+   groups = [['Kembaliannya','找零'],['dua puluh ribu','金额'],...groups.slice(2)];
+ } else if (index === 8 && order.drink === 'teh panas') {
+   groups = [['Ini','指示'],['tehnya','所递饮品']];
+   pattern = '递东西时用 Ini＋名词。这里用 tehnya 指刚点的茶。';
+ }
+ const parts=groups.map(([phrase,role])=>{
    const part=document.createElement('span');
    const label=document.createElement('small');
    label.textContent=role;
@@ -152,5 +170,5 @@ function showStructure(index){
    return part;
  });
  el('structure').replaceChildren(...parts);
- el('pattern').textContent=patterns[index];
+ el('pattern').textContent=pattern;
 }

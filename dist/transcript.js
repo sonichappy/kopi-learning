@@ -1,4 +1,7 @@
 const dialogue = el("dialogue");
+const selection = (order.count+' '+order.drink).replaceAll(' ','-');
+const dialogueStarts = orderCues[selection];
+dialogue.src = selection === 'satu-kopi-panas' ? 'audio/cafe-dialogue.wav?v=checkout4' : 'audio/dialogue-'+selection+'.m4a';
 bindSpeed(dialogue);
 window.addEventListener("pagehide",()=>dialogue.pause());
 const turns = [
