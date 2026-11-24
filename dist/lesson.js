@@ -26,7 +26,7 @@ function showWords(target, sentence, detail){
    const [meaning, explanation]=vocabulary[word.toLowerCase()];
    const button=document.createElement('button');
    button.textContent=word+' · '+meaning;
-   button.onclick=()=>{detail.textContent=word+'：'+explanation;speak(word,.72)};
+   button.onclick=()=>{detail.textContent=word+'：'+explanation;speak(word)};
    return button;
  });
  target.replaceChildren(...buttons);

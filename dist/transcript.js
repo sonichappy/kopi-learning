@@ -1,4 +1,5 @@
 const dialogue = el("dialogue");
+bindSpeed(dialogue);
 window.addEventListener("pagehide",()=>dialogue.pause());
 const turns = [
  ...lines.slice(0,3),
