@@ -102,7 +102,8 @@ function renderChoices(){
 function render(keepInput=false){
  player.pause();
  const card=makeCards(order)[at];
- const returnLink='./?card='+(at+1);
+ rememberLesson('cafe','study',at,0);
+ const returnLink='cafe.html?card='+(at+1);
  el('backToDialogue').href=returnLink;
  document.querySelector('nav a').href=returnLink;
  history.replaceState(null,'','?card='+(at+1));

@@ -1,10 +1,14 @@
 const dialogue=el('dialogue');
 bindSpeed(dialogue);
 let request=0, trackUrl='', starts=[], rows=[], currentCard=cardIndex();
+let currentPart=Math.max(0,Number(new URLSearchParams(location.search).get('part'))||0);
 const gaps=[.4,.45,.45,.45,.65,.5,.55,1.65,.45,.45,0];
 function highlight(index){
  rows.forEach(({button},i)=>button.setAttribute('aria-current',String(i===index)));
- if(rows[index])currentCard=rows[index].card;
+ if(rows[index]){
+   currentCard=rows[index].card;currentPart=rows[index].part;
+   rememberLesson('cafe','dialogue',currentCard,currentPart);
+ }
 }
 function seek(index){
  dialogue.currentTime=starts[index];
@@ -23,7 +27,7 @@ function transcript(cards){
    const sentences=card.text.match(/[^.?!]+[.?!]/g);
    const translations=card.zh.match(/[^。？！]+[。？！]/g);
    sentences.forEach((text,j)=>turns.push({
-     card:i,text:text.trim(),zh:translations.length===sentences.length?translations[j]:card.zh,
+     card:i,part:j,text:text.trim(),zh:translations.length===sentences.length?translations[j]:card.zh,
      gap:j+1<sentences.length?.24:gaps[i]
    }));
  });
@@ -50,8 +54,9 @@ async function render(){
  if(trackUrl){URL.revokeObjectURL(trackUrl);trackUrl=''}
  starts=[];
  const turns=transcript(makeCards(order));
- const initial=Math.max(0,turns.findIndex(t=>t.card===currentCard));
- rows=turns.map(({card,text,zh},i)=>{
+ const match=turns.findIndex(t=>t.card===currentCard && t.part===currentPart);
+ const initial=match>=0?match:Math.max(0,turns.findIndex(t=>t.card===currentCard));
+ rows=turns.map(({card,part,text,zh},i)=>{
    const row=document.createElement('li'),button=document.createElement('button');
    const speaker=document.createElement('b'),phrase=document.createElement('span'),translation=document.createElement('small');
    speaker.textContent=roleAt(card);phrase.lang='id';phrase.textContent=text;translation.textContent=zh;
@@ -61,7 +66,7 @@ async function render(){
    edit.setAttribute('aria-label','编辑'+text);
    row.className=card%2?'guest':'staff';
    row.append(button,edit);
-   return {card,button,row};
+   return {card,part,button,row};
  });
  el('transcript').replaceChildren(...rows.map(r=>r.row));
  highlight(initial);
