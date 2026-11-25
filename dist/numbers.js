@@ -1,4 +1,5 @@
 const numberTopics={
+ listen:['听音辨数','自选范围 · 听写数字 · 计时成绩','nol'],
  basic:['基础数字','0–11 · 听音认数','nol'],
  tens:['十几与几十','dua belas · dua puluh','dua puluh'],
  hundreds:['几百与几千','ratus · seratus · seribu','seratus'],
@@ -44,8 +45,8 @@ function numberLesson(){
  const root=el('entries'),view=query.get('view'),topic=Object.hasOwn(numberTopics,view)?numberTopics[view]:null;
  const format=n=>n.toLocaleString('en-US');
  const node=(tag,text)=>{const e=document.createElement(tag);e.textContent=text;return e};
- el('heading').textContent=topic?topic[0]:'数字';document.title=el('heading').textContent+' · 词汇库';
- el('back').href=topic?wordUrl('numbers'):'words.html';el('back').textContent=topic?'‹ 数字':'‹ 词汇库';
+ el('heading').textContent=topic?topic[0]:'数字';document.title=el('heading').textContent+' · 关键词汇';
+ el('back').href=topic?wordUrl('numbers'):'words.html';el('back').textContent=topic?'‹ 数字':'‹ 关键词汇';
  if(!topic){
    for(const [id,[title,sub]] of Object.entries(numberTopics)){
      const a=node('a','');a.className='courseRow';a.href=wordUrl('numbers')+'&view='+id;
@@ -74,6 +75,7 @@ function numberLesson(){
  }
  const full=n=>integerParts(n).map(p=>p[1]).join(' ');
  save(query.get('n')||'');
+ if(view==='listen'){numberDictation(root);return}
  if(view==='basic'){
    for(let n=0;n<=11;n++)row(root,n,full(n));
  }else if(view==='tens'){

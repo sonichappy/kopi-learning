@@ -1,0 +1,108 @@
+function dictationInteger(raw) {
+  const text=raw.trim();
+  if(!/^(?:\d+|\d{1,3}(?:\.\d{3})+|\d{1,3}(?:,\d{3})+)$/.test(text))return null;
+  const n=Number(text.replace(/[.,]/g,''));
+  return Number.isSafeInteger(n)?n:null;
+}
+
+function numberDictation(root) {
+  root.innerHTML=`
+    <form class="dictSetup"><fieldset><legend>出题设置</legend>
+      <label>最小值<input name="low" inputmode="numeric" value="1" required></label>
+      <label>最大值<input name="high" inputmode="numeric" value="100" required></label>
+      <label>题数（1–50）<input name="count" inputmode="numeric" value="10" required></label>
+      <label>时限<select name="limit"><option value="60">1 分钟</option><option value="180">3 分钟</option><option value="300">5 分钟</option><option value="0">自由计时</option></select></label>
+    </fieldset><p>每题可重听。音频备齐后开始计时，限时结束自动交卷。</p>
+    <button class="primary">生成并开始</button></form>
+    <p class="dictClock"></p><form class="dictSheet" hidden><ol></ol><button class="primary">提交答案</button></form>
+    <p class="dictResult" role="status"></p><details class="dictHistory"><summary>本机成绩记录</summary><ol></ol></details>`;
+  const setup=root.querySelector('.dictSetup'),sheet=root.querySelector('.dictSheet');
+  const clock=root.querySelector('.dictClock'),result=root.querySelector('.dictResult');
+  const history=root.querySelector('.dictHistory ol'),prefix='kopi-number-result:';
+  const button=setup.querySelector('button'),submit=sheet.querySelector('button');
+  const fields=setup.querySelector('fieldset'),list=sheet.querySelector('ol');
+  // Put the shared speed selector beside the quiz, before the answers.
+  root.insertBefore(el('rates'),clock);
+  let questions=[],started=0,limit=0,timer,urls=[],low,high;
+  function showHistory(){
+    history.replaceChildren();
+    try{
+      const keys=Object.keys(localStorage).filter(k=>k.startsWith(prefix)).sort().reverse();
+      for(const key of keys){
+        let r;
+        try{r=JSON.parse(localStorage.getItem(key))}catch{continue}
+        if(!r || !Number.isFinite(r.rate))continue;
+        const li=document.createElement('li');
+        li.textContent=new Date(r.date).toLocaleString('zh-CN')+' · '+r.low+'–'+r.high+' · '+(r.limit?r.limit+' 秒限时':'自由计时')+' · '+r.score+'/'+r.count+' 题 · 用时 '+r.seconds+' 秒 · '+r.rate+' 题/分钟';
+        history.append(li);
+      }
+      if(!history.children.length)history.textContent='完成一轮后，这里会显示成绩。';
+    }catch{history.textContent='浏览器存储不可用。'}
+  }
+  function finish(now){
+    if(!started)return;
+    const elapsed=Math.max(.001,(now-started)/1000);
+    const seconds=limit?Math.min(limit,elapsed):elapsed;
+    started=0;clearInterval(timer);player.pause();submit.hidden=true;
+    let score=0;
+    for(const q of questions){
+      const raw=q.input.value;
+      const correct=dictationInteger(raw)===q.value;
+      if(correct)score++;
+      q.input.readOnly=true;
+      q.note.textContent=(correct?'正确':raw.trim()?'错误':'未答')+' · '+q.value+' · '+q.phrase;
+    }
+    const rate=Number((score*60/seconds).toFixed(1));
+    const r={date:Date.now(),low,high,limit,count:questions.length,score,seconds:Number(seconds.toFixed(1)),rate};
+    clock.textContent='用时 '+r.seconds+' 秒';
+    result.textContent='答对 '+score+' / '+r.count+' 题，平均每分钟答对 '+rate+' 题。';
+    try{localStorage.setItem(prefix+r.date+'-'+Math.random().toString(36).slice(2),JSON.stringify(r));showHistory()}
+    catch{result.textContent+=' 当前设备未能保存成绩。'}
+    button.disabled=false;fields.disabled=false;button.textContent='再生成一组';
+  }
+  function tick(){
+    if(!started)return;
+    const now=Date.now(),elapsed=Math.max(0,now-started);
+    if(limit && elapsed>=limit*1000){finish(now);return}
+    clock.textContent=limit?'剩余 '+Math.ceil(limit-elapsed/1000)+' 秒':'已用 '+Math.floor(elapsed/1000)+' 秒';
+  }
+  sheet.onsubmit=e=>{e.preventDefault();finish(Date.now())};
+  document.addEventListener('visibilitychange',tick);
+  window.addEventListener('pageshow',tick);
+  setup.onsubmit=async e=>{
+    e.preventDefault();
+    if(button.disabled)return;
+    low=dictationInteger(setup.elements.low.value);high=dictationInteger(setup.elements.high.value);
+    const count=dictationInteger(setup.elements.count.value);
+    if(low===null||high===null||low>high){result.textContent='请输入有效的非负整数范围，最小值不能大于最大值。';return}
+    if(count===null||count<1||count>50){result.textContent='题数可设为 1 至 50。';return}
+    limit=Number(setup.elements.limit.value);
+    player.pause();button.disabled=true;fields.disabled=true;submit.hidden=false;sheet.hidden=true;
+    result.textContent='正在准备印尼语音频…';clock.textContent='';list.replaceChildren();
+    urls.forEach(url=>URL.revokeObjectURL(url));urls=[];questions=[];
+    const prepared=new Map();
+    try{
+      for(let i=0;i<count;i++){
+        const value=low+Math.floor(Math.random()*(high-low+1));
+        const phrase=integerParts(value).map(p=>p[1]).join(' ');
+        if(!prepared.has(value)){
+          const bytes=await numberClip(phrase);
+          const url=URL.createObjectURL(new Blob([bytes],{type:'audio/wav'}));
+          urls.push(url);prepared.set(value,url);
+        }
+        const li=document.createElement('li'),listen=document.createElement('button');
+        const input=document.createElement('input'),note=document.createElement('small');
+        listen.type='button';listen.textContent='▶ 听第 '+(i+1)+' 题';
+        listen.onclick=()=>play(prepared.get(value));
+        input.inputMode='numeric';input.autocomplete='off';input.placeholder='填数字';
+        input.setAttribute('aria-label','第 '+(i+1)+' 题答案');
+        li.append(listen,input,note);list.append(li);questions.push({value,phrase,input,note});
+      }
+      started=Date.now();sheet.hidden=false;result.textContent='';tick();timer=setInterval(tick,250);
+      clock.scrollIntoView({block:'start'});
+    }catch{
+      button.disabled=false;fields.disabled=false;result.textContent='音频未能备齐，请重新生成。';
+    }
+  };
+  showHistory();
+}

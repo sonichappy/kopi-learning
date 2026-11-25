@@ -41,3 +41,11 @@ html{scroll-padding-bottom:var(--section-bar)}
 .sections a[aria-current]{background:var(--jade);color:white}
 .sections a[aria-current]:after{content:none}
 footer{bottom:var(--section-bar);padding-bottom:12px}
+
+.dictSetup fieldset{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.dictSetup fieldset label{display:grid;gap:4px;margin:0}
+.dictSetup fieldset input,.dictSetup fieldset select,.dictSheet input{position:static;opacity:1;width:100%;min-width:0;min-height:44px;border:1px solid var(--rule);border-radius:8px;background:white;padding:6px 9px}
+.dictSheet ol,.dictHistory ol{list-style:none;padding:0}
+.dictSheet li{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px;margin:12px 0}
+.dictSheet small{grid-column:1/-1}.dictSheet small:empty{display:none}.dictClock,.dictResult{font-weight:650;color:var(--jade)}
+.dictHistory li{border-bottom:1px solid var(--rule);padding:8px 0}

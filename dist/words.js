@@ -45,9 +45,9 @@ function questionPractice(){
  box.append(feedback,next);el('entries').append(box);
 }
 function collection(){
- document.title=group.name+' · 词汇库';el('heading').textContent=group.name;
+ document.title=group.name+' · 关键词汇';el('heading').textContent=group.name;
  el('back').href=cardOrigin?'study.html?card='+from:'words.html';
- el('back').textContent=cardOrigin?'‹ 返回原学习卡':'‹ 词汇库';
+ el('back').textContent=cardOrigin?'‹ 返回原学习卡':'‹ 关键词汇';
  el('rates').hidden=false;
  if(set==='numbers'&&!cardOrigin){el('back').href=wordUrl('numbers');el('back').textContent='‹ 数字'}
  if(set==='questions')questionPractice();
