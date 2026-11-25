@@ -43,7 +43,7 @@ function numberDictation(root) {
     const q=questions[current];
     list.replaceChildren(q.row);
     submit.textContent=current===questions.length-1?'提交并查看成绩':'提交本题';
-    q.note.textContent='第 '+(current+1)+' / '+questions.length+' 题';
+    q.note.textContent='第 '+(current+1)+' / '+questions.length+' 题 · 空格听音';
   }
   function finish(now){
     if(!started)return;
@@ -94,6 +94,13 @@ function numberDictation(root) {
     showQuestion();
     questions[current].input.focus();
   };
+  document.addEventListener('keydown',e=>{
+    if(!started || e.key!==' ' || e.isComposing || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.defaultPrevented)return;
+    const q=questions[current];
+    if(e.target!==q.input && e.target!==q.listen && e.target.closest('button, a, input, select, textarea, summary, [contenteditable]'))return;
+    e.preventDefault();
+    if(!e.repeat)q.listen.click();
+  });
   document.addEventListener('visibilitychange',tick);
   window.addEventListener('pageshow',tick);
   setup.onsubmit=async e=>{
@@ -119,11 +126,11 @@ function numberDictation(root) {
         }
         const li=document.createElement('li'),listen=document.createElement('button');
         const input=document.createElement('input'),note=document.createElement('small');
-        listen.type='button';listen.textContent='▶ 听第 '+(i+1)+' 题';
+        listen.type='button';listen.setAttribute('aria-keyshortcuts','Space');listen.textContent='▶ 听第 '+(i+1)+' 题';
         listen.onclick=()=>play(prepared.get(value));
         input.inputMode='numeric';input.autocomplete='off';input.placeholder='填数字';
         input.setAttribute('aria-label','第 '+(i+1)+' 题答案');
-        li.append(listen,input,note);questions.push({value,phrase,input,note,row:li});
+        li.append(listen,input,note);questions.push({value,phrase,input,note,listen,row:li});
       }
       current=0;showQuestion();setup.hidden=true;started=Date.now();sheet.hidden=false;result.textContent='';tick();timer=setInterval(tick,250);
       clock.scrollIntoView({block:'start'});
