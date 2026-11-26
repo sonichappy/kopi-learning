@@ -39,8 +39,39 @@ function numberDictation(root) {
       if(!history.children.length)history.textContent='完成一轮后，这里会显示成绩。';
     }catch{history.textContent='浏览器存储不可用。'}
   }
+  function stage(url){
+    if(player.src===url && !player.error)return;
+    player.preload='auto';
+    player.src=url;
+    player.load();
+  }
+  function playQuestion(url){
+    stage(url);
+    if(player.readyState)player.currentTime=0;
+    player.playbackRate=player.defaultPlaybackRate;
+    el('msg').textContent='';
+    player.play().catch(e=>{
+      if(e.name!=='AbortError')el('msg').textContent='播放未成功，请再点一次听音。';
+    });
+  }
+  async function waitForFirstAudio(){
+    if(player.readyState>=3)return;
+    await new Promise(resolve=>{
+      function done(){
+        clearTimeout(timeout);
+        player.removeEventListener('canplay',done);
+        player.removeEventListener('error',done);
+        resolve();
+      }
+      // Some phones wait for a playback gesture before signalling readiness.
+      const timeout=setTimeout(done,1000);
+      player.addEventListener('canplay',done);
+      player.addEventListener('error',done);
+    });
+  }
   function showQuestion(){
     const q=questions[current];
+    stage(q.url);
     list.replaceChildren(q.row);
     submit.textContent=current===questions.length-1?'提交并查看成绩':'提交本题';
     q.note.textContent='第 '+(current+1)+' / '+questions.length+' 题 · 空格听音';
@@ -114,6 +145,9 @@ function numberDictation(root) {
     player.pause();button.disabled=true;fields.disabled=true;submit.hidden=false;sheet.hidden=true;
     result.textContent='正在准备印尼语音频…';clock.textContent='';list.replaceChildren();
     urls.forEach(url=>URL.revokeObjectURL(url));urls=[];questions=[];
+    // Use the start gesture to initialise this player before asynchronous preparation.
+    player.src='audio/sounds/start-silence.wav';
+    player.play().catch(()=>{});
     const prepared=new Map();
     try{
       for(let i=0;i<count;i++){
@@ -124,14 +158,17 @@ function numberDictation(root) {
           const url=URL.createObjectURL(new Blob([bytes],{type:'audio/wav'}));
           urls.push(url);prepared.set(value,url);
         }
+        const url=prepared.get(value);
+        if(i===0)stage(url);
         const li=document.createElement('li'),listen=document.createElement('button');
         const input=document.createElement('input'),note=document.createElement('small');
         listen.type='button';listen.setAttribute('aria-keyshortcuts','Space');listen.textContent='▶ 听第 '+(i+1)+' 题';
-        listen.onclick=()=>play(prepared.get(value));
+        listen.onclick=()=>playQuestion(url);
         input.inputMode='numeric';input.autocomplete='off';input.placeholder='填数字';
         input.setAttribute('aria-label','第 '+(i+1)+' 题答案');
-        li.append(listen,input,note);questions.push({value,phrase,input,note,listen,row:li});
+        li.append(listen,input,note);questions.push({value,phrase,input,note,listen,url,row:li});
       }
+      await waitForFirstAudio();
       current=0;showQuestion();setup.hidden=true;started=Date.now();sheet.hidden=false;result.textContent='';tick();timer=setInterval(tick,250);
       clock.scrollIntoView({block:'start'});
     }catch{
