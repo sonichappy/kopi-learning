@@ -1,5 +1,6 @@
 const numberTopics={
  listen:['听音辨数','自选范围 · 听写数字 · 计时成绩','nol'],
+ speak:['看数读音','看数字 · 录音对照 · 自评重练','nol'],
  basic:['基础数字','0–11 · 听音认数','nol'],
  tens:['十几与几十','dua belas · dua puluh','dua puluh'],
  hundreds:['几百与几千','ratus · seratus · seribu','seratus'],
@@ -75,6 +76,7 @@ function numberLesson(){
  }
  const full=n=>integerParts(n).map(p=>p[1]).join(' ');
  save(query.get('n')||'');
+ if(view==='speak'){numberSpeaking(root);return}
  if(view==='listen'){numberDictation(root);return}
  if(view==='basic'){
    for(let n=0;n<=11;n++)row(root,n,full(n));

@@ -1,0 +1,7 @@
+.speaking{background:#fbf4e4;color:#183e30;border:1px solid #dac7a1;border-radius:18px;padding:clamp(16px,4vw,32px)}
+.speaking form,.speaking .actions{display:grid;gap:12px}
+.speaking label{display:grid;gap:4px}
+.speaking input,.speaking select,.speaking button{font:inherit;min-height:44px;border:1px solid #bdac8e;border-radius:9px;padding:8px 12px;color:#183e30;background:#fffaf0}
+.speaking button:first-of-type,.speaking form button{background:#174b37;color:white}
+.speaking button:disabled{opacity:.5}
+.speaking .numeral{font:700 clamp(2rem,8vw,4rem) Georgia,serif;overflow-wrap:anywhere;margin:24px 0;text-align:center}
