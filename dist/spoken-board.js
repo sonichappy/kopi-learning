@@ -99,12 +99,12 @@ function spokenBoard(panel,numbers,setup,stream,context){
      if(!pending.has(a)||a.ended)return;
      try{a.engine.stop()}catch{complete(a,'识别中断，本次未判定。')}
    },250);
-   clearTimeout(a.timer);a.timer=setTimeout(()=>complete(a,'识别超时，请重读。'),8000);
+   clearTimeout(a.timer);a.timer=setTimeout(()=>a.transcript||a.partial?judge(a):complete(a,'识别超时，请重读。'),8000);
  }
  function judge(a){
-   if(!a.transcript&&a.partial){complete(a,'只收到临时转写“'+a.partial+'”，本次未判定。');return}
-   const heard=parseSpokenNumber(a.transcript);
-   complete(a,heard===null?(a.transcript?'识别到“'+a.transcript+'”，无法解析为完整数字。':noResult(a)):'听到 '+fmt(heard)+' · '+a.transcript,heard);
+   const text=a.transcript||a.partial||'';
+   const heard=parseSpokenNumber(text);
+   complete(a,heard===null?(text?'识别到“'+text+'”，无法解析为完整数字。':noResult(a)):(a.transcript?'听到 ':'临时识别 ')+fmt(heard)+' · '+text,heard);
  }
  function press(n,button,label){
    if(active)return;
@@ -115,11 +115,14 @@ function spokenBoard(panel,numbers,setup,stream,context){
    engine.onresult=e=>{
      if(!pending.has(a))return;
      const results=Array.from(e.results);
-     a.partial=results.map(r=>r[0].transcript).join(' ').trim();
-     a.transcript=results.length&&results.every(r=>r.isFinal)?a.partial:'';
+     const text=results.map(r=>r[0].transcript).join(' ').trim();
+     if(!text)return;
+     a.partial=text;
+     if(results.every(r=>r.isFinal))a.transcript=text;
+     else a.transcript='';
      if(active===a&&a.partial)label.textContent='听到：'+a.partial;
    };
-   engine.onerror=e=>{if(!pending.has(a))return;a.failure=({'not-allowed':'请允许语音识别或切换录音自评。','language-not-supported':'设备未提供印尼语识别，可切换录音自评。','network':'语音识别服务连接失败，请检查网络后重试。','audio-capture':'识别服务无法使用麦克风，请检查输入设备。','service-not-allowed':'系统语音识别服务不可用，请切换录音自评。','no-speech':noResult(a)})[e.error]||('语音识别中断（'+e.error+'），请重试。');if(a.released)complete(a,a.failure);else label.textContent='识别失败 · 松手结束录音'};
+   engine.onerror=e=>{if(!pending.has(a))return;if(e.error==='no-speech'&&(a.transcript||a.partial)){a.ended=true;if(a.released)judge(a);else label.textContent='松手判定';return}a.failure=({'not-allowed':'请允许语音识别或切换录音自评。','language-not-supported':'设备未提供印尼语识别，可切换录音自评。','network':'语音识别服务连接失败，请检查网络后重试。','audio-capture':'识别服务无法使用麦克风，请检查输入设备。','service-not-allowed':'系统语音识别服务不可用，请切换录音自评。','no-speech':noResult(a)})[e.error]||('语音识别中断（'+e.error+'），请重试。');if(a.released)complete(a,a.failure);else label.textContent='识别失败 · 松手结束录音'};
    engine.onend=()=>{if(!pending.has(a))return;a.ended=true;if(a.released)judge(a);else{label.textContent=a.failure?'识别失败 · 松手结束录音':'识别结束 · 松手判定'}};
    a.timer=setTimeout(()=>complete(a,'录音超时，请重试。'),30000);
    try{engine.start()}catch{complete(a,'识别未启动，请重试。')}
