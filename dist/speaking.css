@@ -5,3 +5,8 @@
 .speaking button:first-of-type,.speaking form button{background:#174b37;color:white}
 .speaking button:disabled{opacity:.5}
 .speaking .numeral{font:700 clamp(2rem,8vw,4rem) Georgia,serif;overflow-wrap:anywhere;margin:24px 0;text-align:center}
+.spoken-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.speaking .spoken-grid button{display:grid;align-content:center;gap:4px;min-height:82px;background:#fffaf0;color:#193c31;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.spoken-grid strong{font-size:clamp(1rem,5vw,1.6rem);overflow-wrap:anywhere}
+.speaking .spoken-grid [data-grade="right"]{background:#e1f1df;color:#196032;border-color:#74a681}
+.speaking .spoken-grid [data-grade="wrong"]{background:#ffebe5;color:#982d20;border-color:#c78478}

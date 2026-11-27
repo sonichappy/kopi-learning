@@ -3,13 +3,15 @@ function numberSpeaking(root){
  panel.className='speaking';
  root.append(panel);
  const historyKey='kopi-speaking-history';
- let questions=[],index=0,misses=[],started,mode='练习',recording='',sample='',recorder;
+ let questions=[],index=0,misses=[],started,mode='自动辨数',recording='',sample='',recorder;
+ let boardCleanup=()=>{};
  let low=1,high=100,count=5,generation=0;
  const own=new Audio();
  const format=n=>n.toLocaleString('id-ID');
  const reading=n=>integerParts(n).map(part=>part[1]).join(' ');
  function stopAudio(){own.pause();player.pause()}
  function clear(){
+   boardCleanup();boardCleanup=()=>{};
    generation++;
    stopAudio();
    if(recorder?.state==='recording')recorder.stop();
@@ -22,7 +24,7 @@ function numberSpeaking(root){
  window.addEventListener('pageshow',event=>{if(event.persisted)setup()});
  function setup(){
    clear();
-   panel.innerHTML='<form><label>最小数字<input name="low" type="number" required></label><label>最大数字<input name="high" type="number" required></label><label>题数<input name="count" type="number" required></label><label>模式<select name="mode"><option>练习</option><option>测试</option></select></label><button>开始挑战</button></form>';
+   panel.innerHTML='<form><label>最小数字<input name="low" type="number" required></label><label>最大数字<input name="high" type="number" required></label><label>题数<input name="count" type="number" required></label><label>模式<select name="mode"><option>自动辨数</option><option>练习</option><option>测试</option></select></label><small>自动辨数使用设备浏览器的印尼语识别服务，语音可能交由服务商处理。练习和测试模式可录音自评。</small><button>开始挑战</button></form>';
    const form=panel.firstElementChild,f=form.elements;
    for(const [key,value,min,max] of [['low',low,0,999999999999],['high',high,0,999999999999],['count',count,1,100]]){
      Object.assign(f[key],{value,min,max,step:1,inputMode:'numeric'});
@@ -35,6 +37,10 @@ function numberSpeaking(root){
      if(count>high-low+1){el('msg').textContent='区间内的数字少于题数，请扩大范围或减少题数。';return}
      const values=new Set();
      while(values.size<count)values.add(low+Math.floor(Math.random()*(high-low+1)));
+     if(mode==='自动辨数'){
+       if(!(window.SpeechRecognition||window.webkitSpeechRecognition)){el('msg').textContent='此浏览器未提供语音识别。可切换到练习模式录音自评。';return}
+       clear();boardCleanup=spokenBoard(panel,[...values],setup);return;
+     }
      begin([...values]);
    };
  }
