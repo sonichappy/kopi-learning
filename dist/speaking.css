@@ -10,3 +10,8 @@
 .spoken-grid strong{font-size:clamp(1rem,5vw,1.6rem);overflow-wrap:anywhere}
 .speaking .spoken-grid [data-grade="right"]{background:#e1f1df;color:#196032;border-color:#74a681}
 .speaking .spoken-grid [data-grade="wrong"]{background:#ffebe5;color:#982d20;border-color:#c78478}
+.spoken-grid button{position:relative}
+.spoken-grid .mic-level{display:none;height:7px;border-radius:6px;background:linear-gradient(to right,#18864b var(--mic-level,0%),#d4dccf var(--mic-level,0%));pointer-events:none}
+.speaking .spoken-grid [data-recording]{border:2px solid #28774b;box-shadow:0 0 0 2px #87bb9066}
+.spoken-grid [data-recording] .mic-level{display:block}
+.spoken-grid [data-recording] small{color:#155631;font-weight:700}

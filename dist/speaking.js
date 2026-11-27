@@ -30,7 +30,7 @@ function numberSpeaking(root){
      Object.assign(f[key],{value,min,max,step:1,inputMode:'numeric'});
    }
    f.mode.value=mode;
-   form.onsubmit=e=>{
+   form.onsubmit=async e=>{
      e.preventDefault();
      low=f.low.valueAsNumber;high=f.high.valueAsNumber;count=f.count.valueAsNumber;mode=f.mode.value;
      if(high<low){el('msg').textContent='最大数字应大于或等于最小数字。';return}
@@ -39,7 +39,22 @@ function numberSpeaking(root){
      while(values.size<count)values.add(low+Math.floor(Math.random()*(high-low+1)));
      if(mode==='自动辨数'){
        if(!(window.SpeechRecognition||window.webkitSpeechRecognition)){el('msg').textContent='此浏览器未提供语音识别。可切换到练习模式录音自评。';return}
-       clear();boardCleanup=spokenBoard(panel,[...values],setup);return;
+       const start=form.querySelector('button'),token=generation;
+       start.disabled=true;start.textContent='正在连接麦克风…';
+       let stream,context;
+       try{
+         context=new (window.AudioContext||window.webkitAudioContext)();
+         const resumed=context.resume();
+         resumed.catch(()=>{});
+         stream=await navigator.mediaDevices.getUserMedia({audio:true});
+         await resumed;
+         if(token!==generation){stream.getTracks().forEach(t=>t.stop());context.close();return}
+         clear();boardCleanup=spokenBoard(panel,[...values],setup,stream,context);
+       }catch(error){
+         stream?.getTracks().forEach(t=>t.stop());if(context)context.close().catch(()=>{});
+         el('msg').textContent=error.name==='NotAllowedError'?'麦克风权限未获准，请在浏览器的网站设置中允许麦克风。':'麦克风未能连接，请检查输入设备后重试。';
+       }finally{start.disabled=false;start.textContent='开始挑战'}
+       return;
      }
      begin([...values]);
    };
