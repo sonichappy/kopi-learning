@@ -30,7 +30,27 @@ function spokenBoard(panel,numbers,setup,stream,context){
  const source=context.createMediaStreamSource(stream),analyser=context.createAnalyser();
  analyser.fftSize=1024;source.connect(analyser);
  const samples=new Float32Array(analyser.fftSize);
- let frame=0,active=null;
+ let frame=0,active=null,clipUrl='',lastAttempt=null,closed=false;
+ function stopClip(a){
+   if(a.recorder?.state==='recording')a.recorder.stop();
+ }
+ function recordClip(a){
+   if(!window.MediaRecorder)return;
+   try{
+     const chunks=[],r=new MediaRecorder(stream);a.recorder=r;
+     r.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+     r.onstop=()=>{
+       if(closed||!a.keepClip||lastAttempt!==a||!chunks.length)return;
+       clipUrl=URL.createObjectURL(new Blob(chunks,{type:r.mimeType}));
+       replay.src=clipUrl;replay.hidden=false;caption.textContent='本次朗读 · '+fmt(a.n);
+     };
+     r.start();
+   }catch{/* Recognition remains available if the local recording format is unsupported. */}
+ }
+ function clearClip(){
+   replay.pause();replay.removeAttribute('src');replay.hidden=true;caption.textContent='';
+   if(clipUrl)URL.revokeObjectURL(clipUrl);clipUrl='';
+ }
  function monitor(a){
    if(active!==a||a.released)return;
    analyser.getFloatTimeDomainData(samples);
@@ -50,13 +70,14 @@ function spokenBoard(panel,numbers,setup,stream,context){
    if(stream.getAudioTracks()[0]?.muted||stream.getAudioTracks()[0]?.readyState==='ended')return '麦克风输入已中断，请检查设备或重新开始。';
    return a.peak>0.002?'已检测到声音，但识别服务未返回数字。请重试，或切换录音自评。':'输入音量很低，请检查麦克风并靠近说话。';
  }
- panel.innerHTML='<h2>按住数字朗读</h2><p>看到“录音中”后开口，松手判定，滑出取消。</p><p class="board-count"></p><div class="spoken-grid"></div><p role="status" class="board-feedback"></p><button class="board-end">结束本轮</button>';
+ panel.innerHTML='<h2>按住数字朗读</h2><p>看到“录音中”后开口，松手判定，滑出取消。</p><p class="board-count"></p><div class="spoken-grid"></div><p role="status" class="board-feedback"></p><p class="clip-caption"></p><audio class="clip-review" controls hidden></audio><button class="board-end">结束本轮</button>';
  const grid=panel.querySelector('.spoken-grid'),count=panel.querySelector('.board-count'),feedback=panel.querySelector('.board-feedback');
+ const replay=panel.querySelector('.clip-review'),caption=panel.querySelector('.clip-caption');
  function status(){count.textContent='已评 '+scores.size+' / '+numbers.length+' · 读对 '+[...scores.values()].filter(Boolean).length}
  status();
  function complete(a,message,heard=null){
    if(!pending.delete(a))return;
-   clearTimeout(a.timer);stopMeter(a);if(active===a)active=null;
+   clearTimeout(a.timer);clearTimeout(a.stopTimer);stopClip(a);stopMeter(a);if(active===a)active=null;
    try{a.engine.abort()}catch{}
    if(latest.get(a.n)!==a)return;
    if(heard!==null)scores.set(a.n,heard===a.n);
@@ -68,25 +89,38 @@ function spokenBoard(panel,numbers,setup,stream,context){
  function release(button,cancel){
    const a=active;
    if(!a||a.button!==button||a.released)return;
-   if(cancel||!a.ready){complete(a,cancel?'已取消。':'识别尚未就绪，请再按住一次。');return}
+   if(cancel){complete(a,'已取消。');return}
+   a.keepClip=true;stopClip(a);
+   if(a.failure){complete(a,a.failure);return}
+   if(!a.ready){complete(a,'识别尚未就绪，本次未判定。');return}
    stopMeter(a);a.released=true;active=null;a.label.textContent='判定中…';
    if(a.ended){judge(a);return}
-   try{a.engine.stop()}catch{complete(a,'识别中断，请重试。');return}
+   a.stopTimer=setTimeout(()=>{
+     if(!pending.has(a)||a.ended)return;
+     try{a.engine.stop()}catch{complete(a,'识别中断，本次未判定。')}
+   },250);
    clearTimeout(a.timer);a.timer=setTimeout(()=>complete(a,'识别超时，请重读。'),8000);
  }
  function judge(a){
+   if(!a.transcript&&a.partial){complete(a,'只收到临时转写“'+a.partial+'”，本次未判定。');return}
    const heard=parseSpokenNumber(a.transcript);
    complete(a,heard===null?(a.transcript?'识别到“'+a.transcript+'”，无法解析为完整数字。':noResult(a)):'听到 '+fmt(heard)+' · '+a.transcript,heard);
  }
  function press(n,button,label){
    if(active)return;
    const engine=new Recognition(),a={engine,n,button,label,peak:0,transcript:'',ready:false,released:false};
-   latest.set(n,a);pending.add(a);active=a;player.pause();feedback.textContent='';label.textContent='正在启动识别…';button.dataset.recording='true';monitor(a);
-   engine.lang='id-ID';engine.interimResults=false;
+   lastAttempt=a;clearClip();recordClip(a);latest.set(n,a);pending.add(a);active=a;player.pause();feedback.textContent='';label.textContent='正在启动识别…';button.dataset.recording='true';monitor(a);
+   engine.lang='id-ID';engine.interimResults=true;
    engine.onstart=()=>{if(active===a){a.ready=true;label.textContent='● 录音中 · 松手提交'}};
-   engine.onresult=e=>{if(pending.has(a))a.transcript=Array.from(e.results,r=>r[0].transcript).join(' ')};
-   engine.onerror=e=>complete(a,({'not-allowed':'请允许语音识别或切换录音自评。','language-not-supported':'设备未提供印尼语识别，可切换录音自评。','network':'语音识别服务连接失败，请检查网络后重试。','audio-capture':'识别服务无法使用麦克风，请检查输入设备。','service-not-allowed':'系统语音识别服务不可用，请切换录音自评。','no-speech':noResult(a)})[e.error]||('语音识别中断（'+e.error+'），请重试。'));
-   engine.onend=()=>{if(!pending.has(a))return;a.ended=true;if(a.released)judge(a);else{stopMeter(a);label.textContent='识别结束 · 松手判定'}};
+   engine.onresult=e=>{
+     if(!pending.has(a))return;
+     const results=Array.from(e.results);
+     a.partial=results.map(r=>r[0].transcript).join(' ').trim();
+     a.transcript=results.length&&results.every(r=>r.isFinal)?a.partial:'';
+     if(active===a&&a.partial)label.textContent='听到：'+a.partial;
+   };
+   engine.onerror=e=>{if(!pending.has(a))return;a.failure=({'not-allowed':'请允许语音识别或切换录音自评。','language-not-supported':'设备未提供印尼语识别，可切换录音自评。','network':'语音识别服务连接失败，请检查网络后重试。','audio-capture':'识别服务无法使用麦克风，请检查输入设备。','service-not-allowed':'系统语音识别服务不可用，请切换录音自评。','no-speech':noResult(a)})[e.error]||('语音识别中断（'+e.error+'），请重试。');if(a.released)complete(a,a.failure);else label.textContent='识别失败 · 松手结束录音'};
+   engine.onend=()=>{if(!pending.has(a))return;a.ended=true;if(a.released)judge(a);else{label.textContent=a.failure?'识别失败 · 松手结束录音':'识别结束 · 松手判定'}};
    a.timer=setTimeout(()=>complete(a,'录音超时，请重试。'),30000);
    try{engine.start()}catch{complete(a,'识别未启动，请重试。')}
  }
@@ -106,6 +140,7 @@ function spokenBoard(panel,numbers,setup,stream,context){
    for(const track of stream.getAudioTracks())track.enabled=!document.hidden;
  };
  function cleanup(){
+   closed=true;clearClip();
    document.removeEventListener('visibilitychange',leave);
    for(const a of pending)complete(a,'');
    stream.getTracks().forEach(t=>t.stop());
