@@ -207,4 +207,27 @@ seribu 一千
 juta 百万
 lantai 楼层
 pukul 钟点，后接具体时间
+beijing 北京，中国首都
+shanghai 上海，中国城市
+singapura 新加坡
+kuala 吉隆坡地名的一部分；Kuala Lumpur指马来西亚首都
+lumpur Kuala Lumpur，吉隆坡
+penang 槟城，马来西亚地名
+changi 樟宜，新加坡机场名
+pudong 浦东，上海地名
+selatan 南部；Stasiun Selatan Beijing是北京南站
+kl 吉隆坡的缩写
+sentral 中央；KL Sentral是吉隆坡中央车站
+yuan 元，人民币单位
+dolar 元；dolar Singapura是新加坡元
+ringgit 林吉特，马来西亚货币
+qr 二维码；kode QR意为二维码
+berikutnya 下一个；rapat berikutnya指下次会议
+guangzhou 广州，中国城市
+johor 柔佛；Johor Bahru是马来西亚新山
+bahru Johor Bahru，新山
+marina Marina Bay，新加坡滨海湾
+bay 滨海湾英文地名的一部分
+tiongkok 中国
+malaysia 马来西亚
 miliar 十亿`.split('\n').map(row=>[row.slice(0,row.indexOf(' ')),row.slice(row.indexOf(' ')+1)]));

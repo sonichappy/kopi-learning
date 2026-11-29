@@ -24,8 +24,15 @@ function value(k){
  return (options[Number(settings[k])||0]||first).split('/');
 }
 function index(k){return Number(settings[k])||0}
+function integerText(n){return [money(Math.floor(n/1000)),underThousand(n%1000)].filter(Boolean).join(' ')}
 function slots(){
  const v=Object.fromEntries(Object.keys(lesson.fields).map(k=>[k,value(k)]));
+ if(id==='taxi'){
+   const d=index('dest'),foreign=d>=3;
+   const currency=d<5?['yuan','元']:(d===5||d===8)?['dolar Singapura','新加坡元']:['ringgit','林吉特'];
+   const amount=Number(settings.fare??80);
+   v.tripPrice=foreign?[(amount<1000?underThousand(amount):integerText(amount))+' '+currency[0],amount+currency[1]]:[v.fare[0]+' rupiah',v.fare[1]+'印尼盾'];
+ }
  if(id==='airport')v.clock=[v.hour[0]+(Number(v.minute[1])?' '+(Number(v.minute[1])<10?'nol ':'')+v.minute[0]:''),v.hour[1]+':'+v.minute[1]];
  const num=k=>Number(v[k][1].replaceAll('.',''));
  if(id==='market'||id==='restaurant'){
@@ -52,14 +59,41 @@ function rows(){
 const make=(tag,text)=>Object.assign(document.createElement(tag),{textContent:text});
 function btn(text,fn){const b=make('button',text);b.onclick=fn;return b}
 function href(mode,i){return 'scene.html?'+new URLSearchParams({scene:id,mode,card:i+1})}
-function stop(){run++;playing=false;window.speechSynthesis?.cancel();if(el('playAll'))el('playAll').textContent='播放对话'}
-function say(text,role,next){
- const synth=window.speechSynthesis,voices=synth?.getVoices().filter(v=>/^id(?:[-_]|$)/i.test(v.lang)&&v.localService);
- if(!voices?.length){stop();el('notice').textContent='本机未提供印尼语本地声音，请在设备语音设置中添加印尼语声音后重试。';return}
- const token=run,u=new SpeechSynthesisUtterance(text);u.voice=voices[role%voices.length];u.lang='id-ID';u.rate=rate;u.pitch=role%2?1.04:.96;
- u.onend=()=>{if(token===run)next?.()};u.onerror=()=>{if(token===run){stop();el('notice').textContent='播放中断，请重新播放。'}};synth.speak(u);
+const sceneAudio=new Audio();
+sceneAudio.preload='auto';
+function stop(){
+ run++;playing=false;sceneAudio.onended=null;sceneAudio.onerror=null;sceneAudio.pause();
+ if(el('playAll'))el('playAll').textContent='播放对话';
 }
-window.speechSynthesis?.getVoices();window.addEventListener('pagehide',stop);
+// Whole recorded lines take priority. Changed amounts and unrecorded combinations
+// reuse the longest available Indonesian phrases, then individual words.
+function audioParts(text){
+ const words=text.toLowerCase().match(/[a-z]+(?:-[a-z]+)*/g)||[],parts=[];
+ for(let start=0;start<words.length;){
+   let end=words.length;
+   while(end>start&&!sceneClips[words.slice(start,end).join(' ')])end--;
+   if(end===start)return [];
+   parts.push(sceneClips[words.slice(start,end).join(' ')]);start=end;
+ }
+ return parts;
+}
+function say(text,role,next){
+ const clips=audioParts(text),token=run;
+ function fail(){if(token===run){stop();el('notice').textContent='示范音加载失败，请检查网络并再点一次播放。'}}
+ if(!clips.length){fail();return}
+ el('notice').textContent='';
+ function playPart(i){
+   if(token!==run)return;
+   if(i===clips.length){next?.();return}
+   sceneAudio.src='audio/scenes/'+clips[i]+'.mp3';
+   sceneAudio.playbackRate=rate;
+   sceneAudio.preservesPitch=true;
+   sceneAudio.onended=()=>playPart(i+1);sceneAudio.onerror=fail;
+   sceneAudio.play().catch(e=>{if(e.name!=='AbortError')fail()});
+ }
+ playPart(0);
+}
+window.addEventListener('pagehide',stop);
 function wordInfo(word,row){
  const dialog=el('word');dialog.replaceChildren();const w=word.toLowerCase(),group=row.parts.find(([s])=>s.toLowerCase().split(/[^a-z-]+/).includes(w));
  dialog.append(make('h2',word),make('p',sceneGloss[w]||'专名'),btn('听单词',()=>{stop();say(word,row.role)}));
@@ -89,7 +123,7 @@ function render(){
  for(const k of r.fields.split(' ').filter(Boolean)){
    if(id==='discuss'&&((k==='newday'&&index('stance')!==1)||(k==='reply'&&index('stance')!==2)))continue;
    if(id==='market'&&k==='fee'&&index('bag'))continue;
-   const [label,...opts]=lesson.fields[k],numeric=/^[#$+HMR]/.test(opts[0]);const wrap=make('label',label),input=document.createElement(numeric?'input':'select');
+   const [label,...opts]=lesson.fields[k],numeric=/^[#$+HMR]/.test(opts[0]);const wrap=make('label',id==='taxi'&&k==='fare'&&index('dest')>=3?'车费（当地货币）':label),input=document.createElement(numeric?'input':'select');
    if(numeric){input.type='number';input.inputMode='numeric';input.min=opts[0][0]==='+'?0:1;input.max=opts[0][0]==='#'?999:999999;input.value=settings[k]??opts[0].slice(1)}
    if(numeric&&/^[HM]/.test(opts[0])){input.min=0;input.max=opts[0][0]==='H'?23:59}
    if(opts[0][0]==='R'){input.type='text';input.pattern='[0-9]{1,6}';input.maxLength=6}

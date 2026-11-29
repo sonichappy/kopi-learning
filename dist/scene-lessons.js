@@ -1,6 +1,7 @@
 // Each utterance pairs Indonesian sense groups with their meaning in this context.
+const regionalPlaces=['Beijing/北京（中国）','Shanghai/上海（中国）','Singapura/新加坡','Kuala Lumpur/吉隆坡（马来西亚）','Penang/槟城（马来西亚）','Guangzhou/广州（中国）','Johor Bahru/新山（马来西亚）'];
 const lessons={
- airport:{name:'机场',roles:['旅客','地勤'],fields:{city:['目的地','Bali/巴厘岛','Jakarta/雅加达','Surabaya/泗水'],bag:['托运行李','Ada, satu koper/有，一个箱子','Tidak ada/没有'],seat:['座位','jendela/窗','lorong/过道'],gate:['登机口','#6'],hour:['登机小时','H8'],minute:['登机分钟','M20']},lines:[
+ airport:{name:'机场',roles:['旅客','地勤'],fields:{city:['目的地','Bali/巴厘岛','Jakarta/雅加达','Surabaya/泗水',...regionalPlaces],bag:['托运行李','Ada, satu koper/有，一个箱子','Tidak ada/没有'],seat:['座位','jendela/窗','lorong/过道'],gate:['登机口','#6'],hour:['登机小时','H8'],minute:['登机分钟','M20']},lines:[
  [0,'办理值机','Saya mau check-in/我想办理值机|untuk penerbangan ke {city}./搭乘飞往{city}的航班','mau 表示意愿，ke 引出目的地。','city'],
  [1,'出示证件','Boleh saya lihat/我可以看一下|paspor Anda?/您的护照吗','Boleh saya + 动词是礼貌地征求许可。'],
  [0,'递交护照','Ini/这是|paspor saya./我的护照','名词后面的 saya 表示所属。'],
@@ -12,36 +13,36 @@ const lessons={
  [1,'交付登机牌','Ini kartu naik pesawatnya./这是登机牌。|Silakan ke pintu {gate}./请前往{gate}号门。','ke 后接目的地，编号在 pintu 后。','gate'],
  [1,'告知登机时间','Mulai naik pesawat/开始登机|pukul {clock}./在{clock}。','pukul 引出钟点；先说小时，再说分钟。','hour minute'],
  [0,'核对登机口','Pintu {gate}./{gate}号门。|Terima kasih./谢谢。','复述编号确认信息。']]},
- border:{name:'入境与海关',roles:['旅客','入境人员','海关人员'],fields:{reason:['来访目的','menghadiri rapat/参加会议','berlibur/度假','mengunjungi keluarga/探亲'],days:['停留天数','#5'],stay:['住宿','hotel/酒店','rumah keluarga/亲属家'],goods:['申报回答','Ada/有','Tidak ada/没有','Saya kurang yakin/我不太确定']},lines:[
+ border:{name:'入境与海关',roles:['旅客','入境人员','海关人员'],fields:{reason:['来访目的','menghadiri rapat/参加会议','berlibur/度假','mengunjungi keluarga/探亲'],days:['停留天数','#5'],city:['住宿城市','Jakarta/雅加达',...regionalPlaces],stay:['住宿','hotel/酒店','rumah keluarga/亲属家'],goods:['申报回答','Ada/有','Tidak ada/没有','Saya kurang yakin/我不太确定']},lines:[
  [1,'说明来意','Apa tujuan/是什么目的|kunjungan Anda?/您的来访','疑问词 apa 放在前面，Anda 修饰 kunjungan。'],
  [0,'来访目的','Saya datang/我来|untuk {reason}./为了{reason}','untuk 后面接活动说明目的。','reason'],
  [1,'询问时长','Berapa lama/多久|Anda akan tinggal?/您将停留','berapa lama 询问一段时间。'],
  [0,'回答时长','Saya akan tinggal/我将停留|selama {days} hari./共{days}天','selama 引出持续时长。','days'],
  [1,'询问住宿','Anda akan menginap/您会住宿|di mana?/在哪里','di mana 问地点。'],
- [0,'住宿地点','Saya akan menginap/我会住宿|di {stay}./在{stay}','di 后接住宿地点。','stay'],
+ [0,'住宿地点','Saya akan menginap/我会住宿|di {stay} di {city}./在{city}的{stay}','di 后接住宿地点。','stay city'],
  [1,'取回证件','Ini/这是|paspor Anda./您的护照','Ini 用来递还物品。'],
  [2,'海关询问','Ada barang/有物品吗|yang ingin Anda laporkan?/您想申报的','yang 引出物品的限定说明。'],
  [0,'申报回答','{goods}./{goods}。','用 ada 表示有，用 kurang yakin 表达不确定。','goods'],
  [2,'查看物品','Silakan tunjukkan/请出示|barangnya./相关物品','tunjukkan 用来请求展示。','','goods=0,2'],
  [2,'检查结束','Terima kasih./谢谢。|Silakan lewat./请通行。','silakan 用于礼貌邀请。']]},
- taxi:{name:'出租车',roles:['乘客','司机'],fields:{dest:['目的地','Stasiun Halim/哈利姆站','bandara/机场','hotel/酒店'],road:['路线','jalan tol/收费高速','jalan biasa/普通道路'],fare:['车费（千盾）','$80'],pay:['支付','tunai/现金','QRIS/扫码']},lines:[
+ taxi:{name:'出租车',roles:['乘客','司机'],fields:{dest:['目的地','Stasiun Halim/哈利姆站','bandara/机场','hotel/酒店','Stasiun Selatan Beijing/北京南站','Bandara Pudong Shanghai/上海浦东机场','Bandara Changi/新加坡樟宜机场','KL Sentral/吉隆坡中央车站','Bandara Penang/槟城机场','Marina Bay/新加坡滨海湾'],road:['路线','jalan tol/收费高速','jalan biasa/普通道路'],fare:['车费（千盾）','$80'],pay:['支付','tunai/现金','kode QR/扫码']},lines:[
  [1,'询问目的地','Mau ke mana?/想去哪里？','ke mana 问方向。'],
  [0,'报目的地','Tolong antar saya/请送我|ke {dest}./去{dest}','antar saya 是送我，ke 后接目的地。','dest'],
  [1,'确认路线','Mau lewat jalan tol?/想走高速吗？','lewat 后接路线。'],
  [0,'选择路线','Lewat {road} saja./走{road}就好。','saja 表示这样就可以。','road'],
  [0,'指定下车点','Tolong turunkan saya/请让我下车|di pintu utama./在正门','di 引出下车位置。'],
- [1,'到达报价','Sudah sampai./已经到了。|Totalnya {fare} rupiah./共{fare}印尼盾。','sudah 表示动作已经完成。','fare'],
+ [1,'到达报价','Sudah sampai./已经到了。|Totalnya {tripPrice}./共{tripPrice}。','sudah 表示动作已经完成。','fare'],
  [0,'选择付款','Saya bayar/我付款|pakai {pay}./用{pay}','pakai 引出方式。','pay'],
  [0,'付现金','Ini uangnya./给您钱。|Uangnya pas./金额正好。','pas 在此表示金额刚好。','','pay=0'],
  [1,'扫码','Silakan pindai/请扫描|kode ini./这个码','ini 在名词后指定眼前的东西。','','pay=1'],
  [1,'结束行程','Sudah saya terima./我已收到。|Terima kasih./谢谢。','sudah 表示已经收款。']]},
- hotel:{name:'酒店入住',roles:['住客','前台'],fields:{book:['预订状态','sudah/已经','belum/还没'],guest:['姓名','Wang/王','Lin/林'],room:['房号','R305'],floor:['楼层','#3'],night:['晚数','#3'],breakfast:['早餐','sudah termasuk/已经包含','belum termasuk/尚未包含']},lines:[
+ hotel:{name:'酒店入住',roles:['住客','前台'],fields:{city:['酒店所在城市','Jakarta/雅加达',...regionalPlaces],book:['预订状态','sudah/已经','belum/还没'],guest:['姓名','Wang/王','Lin/林'],room:['房号','R305'],floor:['楼层','#3'],night:['晚数','#3'],breakfast:['早餐','sudah termasuk/已经包含','belum termasuk/尚未包含']},lines:[
  [0,'说明预订','Saya {book}/我{book}|memesan kamar./预订房间','主语 saya + 状态词 + 动词 memesan + 宾语 kamar。','book'],
  [1,'确认姓名','Atas nama/以……的名义|siapa?/谁','atas nama siapa 是询问预订姓名的固定说法。','','book=0'],
  [0,'提供姓名','Atas nama {guest}./以{guest}的名字。|Ini konfirmasi pemesanan saya./这是我的预订确认单。','pemesanan 表示预订这件事，saya 表示所属。','guest','book=0'],
  [0,'问空房','Apakah masih ada/还有吗|kamar untuk malam ini?/今晚的房间','apakah 将陈述变为是非问句。','','book=1'],
  [1,'答复空房','Masih ada./还有空房。|Untuk berapa malam?/住几晚？','berapa + malam 询问晚数。','','book=1'],
- [0,'核对住宿','Saya akan menginap/我会住|selama {night} malam./共{night}晚','selama + 数量 + malam 表示入住时长。','night'],
+ [0,'核对住宿','Saya akan menginap di {city}/我会住在{city}|selama {night} malam./共{night}晚','di 引出城市，selama 引出入住时长。','city night'],
  [0,'询问早餐','Apakah sarapan/早餐是否|sudah termasuk?/已经包含','apakah 引出是非问句。'],
  [1,'早餐答复','Sarapan/早餐|{breakfast}./{breakfast}。','状态词说明是否包含。','breakfast'],
  [1,'交付房卡','Ini kartu kamar Anda./这是您的房卡。|Nomor kamarnya {room}, di lantai {floor}./房号{room}，在{floor}楼。','房间号逐位读，nol 是零。','room floor'],
@@ -69,21 +70,23 @@ const lessons={
  [0,'递交现金','Ini/给您|{paid} rupiah./{paid}印尼盾','实付金额等于应付加多给的金额。','extra','pay=1'],
  [1,'确认找零','{changeLine}./{changeLine}。','kembalian 表示找回的钱。','','pay=1'],
  [1,'交付小票','Ini struknya./这是小票。|Terima kasih./谢谢。','-nya 指这次交易的小票。']]},
- greet:{name:'商务寒暄',roles:['来访者','接待方'],fields:{name:['姓名','Wang/王','Lin/林'],team:['团队','sistem tiket/票务系统','operasi/运营'],with:['来访人数','bersama rekan saya/和同事一起','sendiri/独自'],topic:['议题','integrasi aplikasi/应用集成','rencana pengujian/测试计划']},lines:[
+ greet:{name:'商务寒暄',roles:['来访者','接待方'],fields:{name:['姓名','Wang/王','Lin/林'],origin:['来访地','Jakarta/雅加达',...regionalPlaces,'Tiongkok/中国','Malaysia/马来西亚'],team:['团队','sistem tiket/票务系统','operasi/运营'],with:['来访人数','bersama rekan saya/和同事一起','sendiri/独自'],topic:['议题','integrasi aplikasi/应用集成','rencana pengujian/测试计划']},lines:[
  [1,'迎接来访','Selamat pagi./早上好。|Selamat datang./欢迎。','selamat 与不同词组合形成问候。'],
  [0,'介绍自己','Perkenalkan,/请允许我自我介绍，|saya {name} dari tim {team}./我是{team}团队的{name}','dari 表示所属团队。','name team'],
+ [0,'说明来访地','Saya datang/我来|dari {origin}./自{origin}。','dari 表示出发地点。','origin'],
  [0,'说明同行人','Saya datang/我来了|{with}./{with}','bersama 引出同行人。','with'],
  [0,'介绍同事','Ini rekan saya./这是我的同事。|Beliau menangani integrasi aplikasi./这位负责应用集成。','beliau 是尊称第三人称。','','with=0'],
  [1,'询问路程','Bagaimana/怎么样|perjalanan ke sini tadi?/刚才来这里的路程','ke sini 指向说话人所在位置。'],
  [0,'回答寒暄','Lancar,/很顺利，|terima kasih./谢谢。','lancar 表示行程顺畅。'],
  [0,'说明来意','Saya datang/我来|untuk membahas {topic}./为了讨论{topic}','untuk + 动词说明目的。','topic'],
  [1,'邀请开始','Mari kita mulai./我们开始吧。|Silakan duduk./请坐。','kita 包括听话人，mari 表示邀请。']]},
- discuss:{name:'商务讨论',roles:['来访方','合作方'],fields:{work:['交付物','contoh data/样例数据','dokumen antarmuka/接口文档','akun uji/测试账号'],day:['原定日期','Kamis/周四','Selasa/周二'],stance:['回应','setuju/同意','usul/改期','periksa/内部确认'],newday:['替代日期','Jumat/周五','Senin/周一'],reply:['回复时间','besok pagi/明早','sore ini/今天下午']},lines:[
+ discuss:{name:'商务讨论',roles:['来访方','合作方'],fields:{city:['会议地点','Jakarta/雅加达',...regionalPlaces],work:['交付物','contoh data/样例数据','dokumen antarmuka/接口文档','akun uji/测试账号'],day:['原定日期','Kamis/周四','Selasa/周二'],stance:['回应','setuju/同意','usul/改期','periksa/内部确认'],newday:['替代日期','Jumat/周五','Senin/周一'],reply:['回复时间','besok pagi/明早','sore ini/今天下午']},lines:[
  [0,'提出议题','Mari kita bahas/我们讨论一下|jadwal pengiriman {work}./{work}的交付时间','mari kita + 动词邀请共同做事。','work'],
  [1,'澄清范围','Apa yang diperlukan/需要什么|untuk tahap pertama?/第一阶段','yang diperlukan 表示被需要的事项。'],
  [0,'说明需求','Untuk tahap pertama,/第一阶段，|kami perlu {work}./我方需要{work}','kami 代表说话一方。'],
  [0,'提出日期','Bisakah tim Anda/贵团队能否|mengirim {work} hari {day}?/在{day}发送{work}','bisakah 引出请求，日期放在动作后。','day'],
  [1,'讨论安排','{answer}./{answer}。','同意时给出承诺；改期用 bagaimana kalau 提议；内部确认时约定回复。','stance newday reply'],
  [0,'确认下一步','{confirm}./{confirm}。','复述交付物与日期，或单独确认答复时间。'],
+ [0,'下次会议地点','Rapat berikutnya/下次会议|di {city}./在{city}。','di 引出会议举行的城市。','city'],
  [1,'会后收尾','Betul./对。|Saya akan mengirim rangkuman rapat./我会发送会议纪要。','akan + 动词表示接下来的安排。']]}
 };

@@ -1,0 +1,5 @@
+Indonesian speech recordings synthesized locally with Meta's MMS-TTS Indonesian model
+https://huggingface.co/facebook/mms-tts-ind (CC BY-NC 4.0)
+ONNX conversion: https://huggingface.co/payam1394/traxlate-mms-tts-ind
+These files are normalized mono 16 kHz MP3 renderings of the course text.
+License: https://creativecommons.org/licenses/by-nc/4.0/
