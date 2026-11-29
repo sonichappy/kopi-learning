@@ -1,6 +1,6 @@
 const catalog=[
  {id:'cafe',name:'咖啡厅',category:'食宿',description:'选择饮品、堂食或外带、付款找零',dialogue:'cafe.html',study:'study.html',cards:['询问点单','顾客点单','询问用餐方式','选择并问价','店员报价','顾客付款','确认收款','顾客回应','交付饮品','顾客致谢','店员道别']},
- ...[['机场','出行','值机、托运行李、询问登机口'],['入境与海关','出行','说明来访目的、停留时间和申报事项'],['出租车','出行','告知目的地、确认车费'],['酒店入住','食宿','核对预订、询问早餐'],['餐厅就餐','食宿','点菜、说明忌口、结账'],['超市结账','购物','询问购物袋、确认支付方式'],['商务寒暄','商务','介绍同事、说明来意'],['商务讨论','商务','确认需求、讨论分歧、约定下一步']].map(([name,category,description])=>({name,category,description}))
+ ...[['机场','出行','值机、托运行李、询问登机口'],['入境与海关','出行','说明来访目的、停留时间和申报事项'],['出租车','出行','告知目的地、确认车费'],['酒店入住','食宿','核对预订、询问早餐'],['餐厅就餐','食宿','点菜、说明忌口、结账'],['超市结账','购物','询问购物袋、确认支付方式'],['商务寒暄','商务','介绍同事、说明来意'],['商务讨论','商务','确认需求、讨论分歧、约定下一步']].map(([name,category,description],i)=>{const id=['airport','border','taxi','hotel','restaurant','market','greet','discuss'][i];const base='scene.html?scene='+id+'&mode=';return {name,id,category,description,dialogue:base+'dialogue',study:base+'study',cards:lessons[id].lines.map(l=>l[1])}})
 ];
 const get=id=>document.getElementById(id);
 let category='全部';
@@ -8,7 +8,7 @@ function renderCatalog(){
  const available=catalog.filter(s=>s.dialogue).map(scene=>{
    const progress=lessonProgress(scene.id);
    const saved=progress?.card<scene.cards.length?progress:null;
-   const target=saved?(saved.mode==='study'?scene.study:scene.dialogue)+'?card='+(saved.card+1)+'&part='+(saved.part||0):scene.dialogue;
+   const target=saved?(saved.mode==='study'?scene.study:scene.dialogue)+(scene.id==='cafe'?'?':'&')+'card='+(saved.card+1)+'&part='+(saved.part||0):scene.dialogue;
    return {...scene,saved,target};
  });
  const recent=available.filter(s=>s.saved).sort((a,b)=>b.saved.updated-a.saved.updated)[0];
@@ -44,7 +44,7 @@ function renderCatalog(){
  }
  get('courseList').replaceChildren(...available.filter(s=>category==='全部'||s.category===category).map(s=>{
    const link=document.createElement('a');link.href=s.target;link.className='courseRow';
-   const icon=document.createElement('span');icon.className='courseIcon';icon.setAttribute('aria-hidden','true');icon.textContent='☕︎';
+   const icon=document.createElement('span');icon.className='courseIcon';icon.setAttribute('aria-hidden','true');icon.textContent=({airport:'✈',border:'▤',taxi:'🚕',hotel:'⚿',restaurant:'🍽',market:'🛒',greet:'☏',discuss:'☷'})[s.id]||'☕︎';
    const copy=document.createElement('span'),title=document.createElement('strong'),sub=document.createElement('small');
    title.textContent=s.name;sub.textContent=s.description;copy.append(title,sub);link.append(icon,copy);return link;
  }));
