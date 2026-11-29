@@ -65,9 +65,24 @@ function addWordLink(panel,button,line,scene,card){
  const tokens=studyTokens(line),word=button.textContent.toLowerCase();
  const same=[...button.parentElement.querySelectorAll('button')].filter(b=>b.textContent.toLowerCase()===word);
  const pos=tokens.map((w,i)=>w===word?i:-1).filter(i=>i>=0)[same.indexOf(button)];
- const term=contextualTerm(line,pos);if(!term)return;
- const q=new URLSearchParams({set:term.set,word:term.term,scene,card:card+1,token:pos});
- const link=document.createElement('a');link.href='words.html?'+q;link.textContent='查看 '+term.term+' 的场景用法 ›';panel.append(link);
+ const deck=new URLSearchParams(location.search).get('deck');
+ const match=expressionMatch(line,pos,deck);
+ for(const prev of button.parentElement.querySelectorAll('[data-group]'))prev.removeAttribute('data-group');
+ if(match){
+   const words=[...button.parentElement.querySelectorAll('button')];
+   if(match.length>1){
+     const first=words.indexOf(button)-(pos-match.start);
+     for(const b of words.slice(first,first+match.length))b.dataset.group='true';
+     const phrase=document.createElement('strong');phrase.textContent=match.term+'　'+match.meaning;panel.prepend(phrase,document.createElement('br'));
+   }
+ }
+ const entry=contextualTerm(line,pos);
+ for(const ref of [entry,match&&{set:match.key,term:match.term}].filter(Boolean)){
+   const q=new URLSearchParams({set:ref.set,word:ref.term,scene,card:card+1,token:pos});if(deck)q.set('deck',deck);
+   const link=document.createElement('a');link.href='words.html?'+q;
+   link.textContent=Object.hasOwn(expressionTopics,ref.set)?'查看「'+expressionTopics[ref.set][0]+'」 ›':'查看 '+ref.term+' 的场景用法 ›';panel.append(link);
+ }
+ return match;
 }
 function restoreWord(line,card,select){
  const q=new URLSearchParams(location.search);

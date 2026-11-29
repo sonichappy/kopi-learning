@@ -15,13 +15,16 @@ function record(term){
  try{localStorage.setItem('kopi-vocab-progress',JSON.stringify({set,term,updated:Date.now()}))}catch{}
 }
 function directory(){
- for(const [id,g] of Object.entries(wordSets)){
+ const base=document.createElement('details'),summary=document.createElement('summary');summary.textContent='基础词集 · 数字、金额、疑问词等';base.append(summary);el('entries').append(base);
+ const heading=document.createElement('h2');heading.textContent='常用表达';el('entries').append(heading);
+ for(const [id,g] of [...Object.entries(wordSets),...Object.entries(expressionTopics).map(([id,[name,icon,sample]])=>[id,{name,icon,sample}])]){
    const link=document.createElement('a');link.className='courseRow hubRow';link.href=wordUrl(id);
    const icon=document.createElement('span');icon.className='courseIcon';icon.textContent=g.icon;
    const text=document.createElement('span'),title=document.createElement('strong'),sample=document.createElement('small');
    title.textContent=g.name;sample.textContent=g.sample;text.append(title,sample);link.append(icon,text);
-   el('entries').append(link);
+   (Object.hasOwn(expressionTopics,id)?el('entries'):base).append(link);
  }
+ const planned=document.createElement('small');planned.textContent='时间与日期 · 规划中';base.append(planned);
 }
 function questionPractice(){
  const box=document.createElement('section');box.className='numberHero';
@@ -96,6 +99,7 @@ async function prepareAmount(){
    button.onclick=()=>{record('rupiah');play(amountUrl)};
  }catch{if(version===amountRequest){button.disabled=false;button.onclick=prepareAmount;el('msg').textContent='点听金额重试加载。'}}
 }
-if(group && wordEntry(set,query.get('word')))renderWordDetail(wordEntry(set,query.get('word')));
+if(Object.hasOwn(expressionTopics,set))expressionLesson(expressionTopics[set]);
+else if(group && wordEntry(set,query.get('word')))renderWordDetail(wordEntry(set,query.get('word')));
 else if(set==='numbers' && !query.get('word'))numberLesson();
 else if(group){collection();if(set==='money'){el('amountLab').hidden=false;el('amount').oninput=prepareAmount;prepareAmount()}}else directory();

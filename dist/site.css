@@ -53,3 +53,5 @@ footer{bottom:var(--section-bar);padding-bottom:12px}
 .usageExample,.wordRelated{margin:16px 0;padding:12px 0;border-bottom:1px solid var(--rule)}
 .usageExample strong,.usageExample small{display:block}.usageExample strong{font-size:1.2rem;margin:5px 0}.usageExample p{margin:5px 0 10px}
 .usageExample a,.wordRelated a{display:inline-block;padding:9px}.lex details button{margin-right:6px}
+
+.expressionOptions{display:grid;gap:6px;margin-bottom:14px}.expressionOptions button{display:flex;gap:12px;align-items:baseline;text-align:left;padding:10px 14px}.expressionOptions strong{font-size:1.2rem}.expressionOptions span{color:var(--muted);font-weight:450}.expressionOptions [aria-pressed=true]{background:var(--leaf);border-color:var(--jade)}.expressionExample a{display:inline-block;padding:10px}.lex details+h2{margin-top:18px}#line button[data-group]{text-decoration:underline;text-underline-offset:.14em;text-decoration-color:var(--jade)}

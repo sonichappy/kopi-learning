@@ -13,10 +13,15 @@ const study=params.get('mode')==='study',key='key-scene:'+id,root=el('lesson');
 let settings={};try{settings=JSON.parse(localStorage.getItem(key))||{}}catch{}
 let active=Math.max(0,(Number(params.get('card'))||1)-1),run=0,playing=false,rate=1;
 function index(k){return Number(settings[k])||0}
-function rows(){return sceneRows(id,settings)}
+const deck=params.get('deck'),topic=Object.hasOwn(expressionTopics,deck)?expressionTopics[deck]:null;
+const practice=topic?.[3].filter(item=>item[2]===id);
+function rows(){
+ if(!practice?.length)return sceneRows(id,settings);
+ return practice.map(([term,meaning,,text,zh,role=0])=>({role,text,zh,title:topic[0],fields:'',parts:[[text,zh]],rule:term+' 在这句话中表示“'+meaning+'”。'}));
+}
 const make=(tag,text)=>Object.assign(document.createElement(tag),{textContent:text});
 function btn(text,fn){const b=make('button',text);b.onclick=fn;return b}
-function href(mode,i){return 'scene.html?'+new URLSearchParams({scene:id,mode,card:i+1})}
+function href(mode,i){return 'scene.html?'+new URLSearchParams({scene:id,mode,card:practice?.length&&mode==='dialogue'?1:i+1,...(practice?.length&&mode==='study'?{deck}:{})})}
 const sceneAudio=new Audio();
 sceneAudio.preload='auto';
 function stop(){
@@ -46,11 +51,11 @@ function wordInfo(button,row,panel,listen=true){
  const group=row.parts.find(([s])=>s.toLowerCase().split(/[^a-z-]+/).includes(w));
  button.parentElement.querySelector('[aria-pressed]')?.removeAttribute('aria-pressed');
  button.setAttribute('aria-pressed','true');
- panel.replaceChildren(make('strong',word),'　'+(sceneGloss[w]||'专名'));
+ panel.replaceChildren(make('strong',word),'　'+(sceneGloss[w]||expressionGloss[w]||'专名'));
  if(group)panel.append(make('div',group.join(' · ')));
  if(w==='memesan'||w==='pemesanan')panel.append(make('div','pesan（订） → memesan（预订） / pemesanan（预订事项）。例：Ini konfirmasi pemesanan saya. 这是我的预订确认单。'));
- addWordLink(panel,button,row.text,id,active);
- if(listen){stop();say(word,row.role)}
+ const match=addWordLink(panel,button,row.text,id,active);
+ if(listen){stop();say(match?.length>1?match.term:word,row.role)}
 }
 const sceneHeaders={
  airport:['✈︎','Di bandara'],border:['▤','Di imigrasi dan bea cukai'],
@@ -77,7 +82,7 @@ function renderDialogue(all){
  const transport=make('div','');transport.className='transport';const control=btn('',()=>playing?stop():start(active));control.className='primary round';control.id='playAll';
  transport.append(control,speeds());player.append(seek,times,transport);el('controls').append(player);setControl(false);
  function select(i,scroll){
-   active=i;el('studyTab').href=href('study',i);rememberLesson(id,'dialogue',i,0);
+   active=i;el('studyTab').href=href('study',i);if(!practice?.length)rememberLesson(id,'dialogue',i,0);
    buttons.forEach((b,j)=>b.setAttribute('aria-current',String(i===j)));seek.value=i+1;position.textContent='第 '+(i+1)+' 句';seek.setAttribute('aria-valuetext',position.textContent);
    if(scroll)buttons[i].parentElement.scrollIntoView({block:'nearest'});
  }
@@ -96,10 +101,11 @@ function renderDialogue(all){
 }
 function render(){
  stop();const all=rows();active=Math.max(0,Math.min(active,all.length-1));const r=all[active];root.replaceChildren();el('controls').replaceChildren();el('notice').textContent='';
+ if(practice?.length){const back=document.querySelector('.catalogBack');back.href=wordUrl(deck,practice[active][0]);back.textContent='‹ '+topic[0]}
  const [icon,subtitle]=sceneHeaders[id]||sceneHeaders.hotel;el('icon').textContent=icon;el('subtitle').textContent=subtitle;
  el('title').textContent=lesson.name;document.title=(study?'逐句学习':'完整对话')+' · '+lesson.name;
  el('dialogueTab').href=href('dialogue',active);el('studyTab').href=href('study',active);el(study?'studyTab':'dialogueTab').setAttribute('aria-current','page');
- rememberLesson(id,study?'study':'dialogue',active,0);
+ if(!practice?.length)rememberLesson(id,study?'study':'dialogue',active,0);
  if(!study){renderDialogue(all);return}
  const card=make('article','');root.append(card);
  const meta=make('div','');meta.className='meta';meta.append(make('b',lesson.roles[r.role]+' · '+r.title),make('span',(active+1)+' / '+all.length));
