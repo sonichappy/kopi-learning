@@ -9,7 +9,7 @@ window.addEventListener("pagehide",()=>player.pause());
 bindSpeed(player);
 function speak(sentence){
  const key=sentence.toLowerCase().match(/[a-z]+/g).join('-');
- return playSource('audio/'+key+'.wav?v=checkout4');
+ return playSource('audio/'+key+'.wav?v=roles33');
 }
 function playSource(url){
  player.pause();

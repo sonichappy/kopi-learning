@@ -70,17 +70,17 @@ function combineClips(clips,gaps){
  return data;
 }
 async function sentenceClip(text,card){
- if(!dynamicMoney(text,card))return fetchClip(audioFile(text));
+ if(!dynamicMoney(text,card))return fetchClip(audioFile(text)+'?v=roles33');
  const sentences=text.match(/[^.!?]+[.!?]/g);
  if(sentences.length>1){
    const parts=await Promise.all(sentences.map(s=>sentenceClip(s.trim(),card)));
    return combineClips(parts,[.24]);
  }
- if(!/ribu|seribu|juta|miliar|triliun|kuadriliun/i.test(text))return fetchClip(audioFile(text));
+ if(!/ribu|seribu|juta|miliar|triliun|kuadriliun/i.test(text))return fetchClip(audioFile(text)+'?v=roles33');
  return numberClip(text,card===5?'M2':'F2');
 }
 async function numberClip(text,voice='F2'){
- if(text==='nol')return fetchClip(audioFile(text));
+ if(text==='nol')return fetchClip(audioFile(text)+'?v=roles33');
  const words=text.toLowerCase().match(/[a-z]+/g),urls=[];
  for(let i=0;i<words.length;i++){
    let chunk=words[i];

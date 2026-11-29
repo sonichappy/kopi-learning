@@ -1,0 +1,2 @@
+Indonesian dialogue audio was synthesized locally with Supertonic 3, using its Indonesian language setting and M2, F2 and F4 voice styles.
+Model and license: https://huggingface.co/Supertone/supertonic-3

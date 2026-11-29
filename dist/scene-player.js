@@ -65,27 +65,33 @@ function stop(){
  run++;playing=false;sceneAudio.onended=null;sceneAudio.onerror=null;sceneAudio.pause();
  if(el('playAll'))el('playAll').textContent='播放对话';
 }
-// Whole recorded lines take priority. Changed amounts and unrecorded combinations
-// reuse the longest available Indonesian phrases, then individual words.
-function audioParts(text){
- const words=text.toLowerCase().match(/[a-z]+(?:-[a-z]+)*/g)||[],parts=[];
- for(let start=0;start<words.length;){
-   let end=words.length;
-   while(end>start&&!sceneClips[words.slice(start,end).join(' ')])end--;
-   if(end===start)return [];
-   parts.push(sceneClips[words.slice(start,end).join(' ')]);start=end;
+// Prefer one performance of the whole utterance, preserving its punctuation.
+function audioParts(text,role){
+ const bank=roleClips[role],line=text.toLowerCase().trim();
+ if(bank[line])return [bank[line]];
+ const tokens=line.split(/\s+/),clips=[];
+ for(let start=0;start<tokens.length;){
+   let end=tokens.length,clip;
+   while(end>start){
+     const group=tokens.slice(start,end).join(' ');
+     clip=bank[group]||bank[group.replace(/[.,!?]+$/,'')];
+     if(clip)break;
+     end--;
+   }
+   if(!clip)return [];
+   clips.push(clip);start=end;
  }
- return parts;
+ return clips;
 }
 function say(text,role,next){
- const clips=audioParts(text),token=run;
+ const clips=audioParts(text,role),token=run;
  function fail(){if(token===run){stop();el('notice').textContent='示范音加载失败，请检查网络并再点一次播放。'}}
  if(!clips.length){fail();return}
  el('notice').textContent='';
  function playPart(i){
    if(token!==run)return;
    if(i===clips.length){next?.();return}
-   sceneAudio.src='audio/scenes/'+clips[i]+'.mp3';
+   sceneAudio.src='audio/roles/'+clips[i]+'.mp3';
    sceneAudio.playbackRate=rate;
    sceneAudio.preservesPitch=true;
    sceneAudio.onended=()=>playPart(i+1);sceneAudio.onerror=fail;
@@ -108,7 +114,7 @@ function render(){
  rememberLesson(id,study?'study':'dialogue',active,0);
  if(!study){
    const buttons=[];
-   const play=i=>{if(i>=all.length){stop();return}active=i;link.href=href('study',i);rememberLesson(id,'dialogue',i,0);buttons.forEach((b,j)=>b.classList.toggle('current',i===j));buttons[i].scrollIntoView({block:'nearest'});say(all[i].text,all[i].role,()=>play(i+1))};
+   const play=i=>{if(i>=all.length){stop();return}active=i;link.href=href('study',i);rememberLesson(id,'dialogue',i,0);buttons.forEach((b,j)=>b.classList.toggle('current',i===j));buttons[i].scrollIntoView({block:'nearest'});say(all[i].text,all[i].role,()=>{const token=run;const pause=all[i+1]?.role===all[i].role?190:all[i].text.endsWith('?')?380:275;setTimeout(()=>{if(run===token)play(i+1)},pause)})};
    all.forEach((row,i)=>{const b=btn('',()=>{stop();playing=true;control.textContent='暂停';play(i)});b.className='turn';b.append(make('small',lesson.roles[row.role]),make('strong',row.text),make('span',row.zh));buttons.push(b);root.append(b)});
    const control=el('playAll');control.onclick=()=>{if(playing){stop();return}playing=true;control.textContent='暂停';play(active)};return;
  }
