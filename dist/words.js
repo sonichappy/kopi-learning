@@ -15,16 +15,30 @@ function record(term){
  try{localStorage.setItem('kopi-vocab-progress',JSON.stringify({set,term,updated:Date.now()}))}catch{}
 }
 function directory(){
- const base=document.createElement('details'),summary=document.createElement('summary');summary.textContent='基础词集 · 数字、金额、疑问词等';base.append(summary);el('entries').append(base);
- const heading=document.createElement('h2');heading.textContent='常用表达';el('entries').append(heading);
- for(const [id,g] of [...Object.entries(wordSets),...Object.entries(expressionTopics).map(([id,[name,icon,sample]])=>[id,{name,icon,sample}])]){
-   const link=document.createElement('a');link.className='courseRow hubRow';link.href=wordUrl(id);
-   const icon=document.createElement('span');icon.className='courseIcon';icon.textContent=g.icon;
-   const text=document.createElement('span'),title=document.createElement('strong'),sample=document.createElement('small');
-   title.textContent=g.name;sample.textContent=g.sample;text.append(title,sample);link.append(icon,text);
-   (Object.hasOwn(expressionTopics,id)?el('entries'):base).append(link);
+ const groups=[
+   ['数量与计时',[['numbers','satu · dua'],['money','ribu · rupiah'],['quantity','gelas · porsi'],['time','jam · hari']]],
+   ['人物与指代',[['people','kami · kita'],['choice','ini · itu']]],
+   ['行动与位置',[['actions','pesan · memesan'],['place','di · ke · dari'],['state','sudah · belum'],['request','mau · tolong']]],
+   ['提问与连接',[['questions','apa · berapa'],['connect','dan · kalau']]]
+ ];
+ const brand=document.createElement('img');brand.src='arcade/wordmark.jpg';brand.alt='关键印尼语 · Key to Indonesian';
+ const home=el('back');home.replaceChildren(brand);home.setAttribute('aria-label','关键印尼语 · 返回首页');home.classList.add('vocabBrand');
+ for(const [name,topics] of groups){
+   const section=document.createElement('section'),heading=document.createElement('h2'),grid=document.createElement('div');
+   section.className='vocabGroup';heading.textContent=name;grid.className='vocabGrid';
+   for(const [id,sample] of topics){
+     const planned=id==='time',card=document.createElement(planned?'div':'a');
+     card.className='vocabCard';if(!planned)card.href=wordUrl(id);
+     const picture=document.createElement('img');picture.src='vocabulary-art/'+id+'.jpg';picture.alt='';picture.decoding='async';
+     const title=document.createElement('strong');title.textContent=planned?'时间与日期':wordSets[id]?.name||expressionTopics[id][0];
+     const words=document.createElement('small');words.lang='id';words.textContent=sample;
+     card.append(picture,title,words);
+     if(planned){const status=document.createElement('span');status.className='vocabStatus';status.textContent='规划中';card.append(status)}
+     grid.append(card);
+   }
+   section.append(heading,grid);el('entries').append(section);
  }
- const planned=document.createElement('small');planned.textContent='时间与日期 · 规划中';base.append(planned);
+
 }
 function questionPractice(){
  const box=document.createElement('section');box.className='numberHero';
