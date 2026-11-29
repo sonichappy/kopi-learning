@@ -61,22 +61,21 @@ function showWords(target, sentence, detail){
    if(!entry)return document.createTextNode(token);
    const button=document.createElement('button');
    button.textContent=token;
-   button.onclick=()=>{
+   function select(listen){
      selected?.removeAttribute('aria-pressed');selected=button;
      button.setAttribute('aria-pressed','true');
-     detail.textContent=token+'　'+entry[0]+'。'+entry[1];speak(token);
+     detail.textContent=token+'　'+entry[0]+'。'+entry[1];if(listen)speak(token);
      if(token.toLowerCase()==='pulang'){
        const rule=document.createElement('a');
        rule.href='alphabet.html?from='+(at+1)+'#ng';rule.textContent='学习 ng 的读音';detail.append(rule);
      }
-     const found=lookupWord(token);
-     if(found){
-       const link=document.createElement('a');link.href=wordUrl(found.set,found.term)+'&from='+(at+1);
-       link.textContent='查看「'+wordSets[found.set].name+'」词集 ›';detail.append(link);
-     }
-   };
+     addWordLink(detail,button,sentence,'cafe',at);
+   }
+   button.onclick=()=>select(true);
+   button.restoreSelection=()=>select(false);
    return button;
  }));
+ restoreWord(target,at,b=>b.restoreSelection());
 }
 Object.assign(vocabulary,{
  minum:['喝','动词，此处接疑问宾语 apa。'],pesanannya:['这份订单','pesan（订）＋ -an → pesanan（订单），再加 -nya 指这份订单。'],

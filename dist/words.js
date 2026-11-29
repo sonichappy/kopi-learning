@@ -74,7 +74,8 @@ function collection(){
      panel.append(label,phrase,trans,hear);
      if(card)panel.append(link);
    }
-   toggle.onclick=()=>select(index);listen.onclick=()=>{select(index);play(audioUrl(term))};
+   const usage=document.createElement('a');usage.href=wordUrl(set,term);usage.textContent='查看场景用法 ›';panel.append(usage);
+   toggle.onclick=()=>select(index);listen.onclick=()=>{select(index);hearTerm(term)};
    row.append(toggle,listen,panel);entries.push({toggle,panel,row});el('entries').append(row);
  });
  const prior=group.items.findIndex(w=>w[0]===query.get('word'));
@@ -95,5 +96,6 @@ async function prepareAmount(){
    button.onclick=()=>{record('rupiah');play(amountUrl)};
  }catch{if(version===amountRequest){button.disabled=false;button.onclick=prepareAmount;el('msg').textContent='点听金额重试加载。'}}
 }
-if(set==='numbers' && !query.get('word'))numberLesson();
+if(group && wordEntry(set,query.get('word')))renderWordDetail(wordEntry(set,query.get('word')));
+else if(set==='numbers' && !query.get('word'))numberLesson();
 else if(group){collection();if(set==='money'){el('amountLab').hidden=false;el('amount').oninput=prepareAmount;prepareAmount()}}else directory();

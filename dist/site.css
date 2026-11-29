@@ -49,3 +49,7 @@ footer{bottom:var(--section-bar);padding-bottom:12px}
 .dictSheet li{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px;margin:12px 0}
 .dictSheet small{grid-column:1/-1}.dictSheet small:empty{display:none}.dictClock,.dictResult{font-weight:650;color:var(--jade)}
 .dictHistory li{border-bottom:1px solid var(--rule);padding:8px 0}
+
+.usageExample,.wordRelated{margin:16px 0;padding:12px 0;border-bottom:1px solid var(--rule)}
+.usageExample strong,.usageExample small{display:block}.usageExample strong{font-size:1.2rem;margin:5px 0}.usageExample p{margin:5px 0 10px}
+.usageExample a,.wordRelated a{display:inline-block;padding:9px}.lex details button{margin-right:6px}

@@ -72,12 +72,14 @@ function numberLesson(){
    const wrap=node('div','');wrap.className='numberRow';
    const copy=node('span','');copy.append(node('b',label||format(n)),node('span',text));
    const b=node('button','听音');b.setAttribute('aria-label','听 '+text);
+   if(wordEntry('numbers',text)){const link=node('a','查看场景用法');link.href=wordUrl('numbers',text);copy.append(link)}
    wrap.append(copy,b);parent.append(wrap);prepare(b,text);
  }
  const full=n=>integerParts(n).map(p=>p[1]).join(' ');
  save(query.get('n')||'');
  if(view==='speak'){numberSpeaking(root);return}
  if(view==='listen'){numberDictation(root);return}
+ if(view==='tens'||view==='scales'){const box=node('div','');box.className='wordRelated';for(const term of view==='tens'?['belas','puluh']:['ribu','juta']){const a=node('a',term+' 的场景用法');a.href=wordUrl('numbers',term);box.append(a)}root.append(box)}
  if(view==='basic'){
    for(let n=0;n<=11;n++)row(root,n,full(n));
  }else if(view==='tens'){

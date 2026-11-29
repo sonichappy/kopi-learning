@@ -12,50 +12,8 @@ const params=new URLSearchParams(location.search),id=params.get('scene'),lesson=
 const study=params.get('mode')==='study',key='key-scene:'+id,root=el('lesson');
 let settings={};try{settings=JSON.parse(localStorage.getItem(key))||{}}catch{}
 let active=Math.max(0,(Number(params.get('card'))||1)-1),run=0,playing=false,rate=1;
-function value(k){
- const [,first,...rest]=lesson.fields[k],options=[first,...rest];
- if(first.startsWith('R')){const digits=String(settings[k]||first.slice(1));return [[...digits].map(d=>underThousand(+d)||'nol').join(' '),digits]}
- if(/^[HM]/.test(first)){const n=Number(settings[k]??first.slice(1));return [underThousand(n)||'nol',String(n).padStart(2,'0')]}
- if(/^[#$+]/.test(first)){
-   const min=first.startsWith('+')?0:1;
-   const n=Math.max(min,Math.min(first.startsWith('#')?999:999999,Math.floor(Number(settings[k]??first.slice(1)))||min));
-   return first.startsWith('#')?[underThousand(n),String(n)]:[money(n)||'nol',(n*1000).toLocaleString('id-ID')];
- }
- return (options[Number(settings[k])||0]||first).split('/');
-}
 function index(k){return Number(settings[k])||0}
-function integerText(n){return [money(Math.floor(n/1000)),underThousand(n%1000)].filter(Boolean).join(' ')}
-function slots(){
- const v=Object.fromEntries(Object.keys(lesson.fields).map(k=>[k,value(k)]));
- if(id==='taxi'){
-   const d=index('dest'),foreign=d>=3;
-   const currency=d<5?['yuan','元']:(d===5||d===8)?['dolar Singapura','新加坡元']:['ringgit','林吉特'];
-   const amount=Number(settings.fare??80);
-   v.tripPrice=foreign?[(amount<1000?underThousand(amount):integerText(amount))+' '+currency[0],amount+currency[1]]:[v.fare[0]+' rupiah',v.fare[1]+'印尼盾'];
- }
- if(id==='airport')v.clock=[v.hour[0]+(Number(v.minute[1])?' '+(Number(v.minute[1])<10?'nol ':'')+v.minute[0]:''),v.hour[1]+':'+v.minute[1]];
- const num=k=>Number(v[k][1].replaceAll('.',''));
- if(id==='market'||id==='restaurant'){
-   v.unit=index('item')?['kotak','盒']:['botol','瓶'];
-   const total=num('qty')*num('price')+(id==='market'&&!index('bag')?num('fee'):0);
-   const cash=n=>[money(n/1000)||'nol',n.toLocaleString('id-ID')];
-   v.total=cash(total);
-   if(id==='market'){const extra=num('extra');v.paid=cash(total+extra);v.changeLine=extra?['Kembaliannya '+money(extra/1000)+' rupiah','找零'+v.extra[1]+'印尼盾']:['Uangnya pas','金额正好']}
- }
- if(id==='discuss'){
-   const day=index('stance')===1?v.newday:v.day;
-   v.answer=[['Setuju, kami akan mengirim '+v.work[0]+' hari '+day[0],'同意，我们会在'+day[1]+'发送'+v.work[1]],['Hari '+v.day[0]+' terlalu cepat. Bagaimana kalau hari '+day[0]+'?','原定'+v.day[1]+'太赶，改到'+day[1]+'怎么样？'],['Kami perlu periksa dulu. Kami akan mengirim kabar '+v.reply[0],'我们需要先核对，会在'+v.reply[1]+'回复']][index('stance')]||['Setuju','同意'];
-   v.confirm=index('stance')===2?['Baik, kami tunggu kabar '+v.reply[0],'好的，我们等'+v.reply[1]+'的回复']:['Baik, kami tunggu '+v.work[0]+' hari '+day[0],'好的，我们等贵方'+day[1]+'发送'+v.work[1]];
- }
- return v;
-}
-function rows(){
- const vars=slots();
- return lesson.lines.filter(row=>{if(!row[5])return true;const [k,allowed]=row[5].split('=');return allowed.split(',').includes(String(index(k)))}).map(([role,title,body,rule,fields=''])=>{
-   const parts=body.split('|').map(p=>p.split('/').map((s,i)=>s.replace(/\{(\w+)\}/g,(_,k)=>vars[k][i]).replace(/([?？])\./g,'$1')));
-   const line=parts.map(p=>p[0]).join(' ');return {role,title,parts,rule,fields,text:line[0].toUpperCase()+line.slice(1),zh:parts.map(p=>p[1]).join('')};
- });
-}
+function rows(){return sceneRows(id,settings)}
 const make=(tag,text)=>Object.assign(document.createElement(tag),{textContent:text});
 function btn(text,fn){const b=make('button',text);b.onclick=fn;return b}
 function href(mode,i){return 'scene.html?'+new URLSearchParams({scene:id,mode,card:i+1})}
@@ -66,23 +24,6 @@ function stop(){
  if(el('playAll'))setControl(false);
 }
 // Prefer one performance of the whole utterance, preserving its punctuation.
-function audioParts(text,role){
- const bank=roleClips[role],line=text.toLowerCase().trim();
- if(bank[line])return [bank[line]];
- const tokens=line.split(/\s+/),clips=[];
- for(let start=0;start<tokens.length;){
-   let end=tokens.length,clip;
-   while(end>start){
-     const group=tokens.slice(start,end).join(' ');
-     clip=bank[group]||bank[group.replace(/[.,!?]+$/,'')];
-     if(clip)break;
-     end--;
-   }
-   if(!clip)return [];
-   clips.push(clip);start=end;
- }
- return clips;
-}
 function say(text,role,next){
  const clips=audioParts(text,role),token=run;
  function fail(){if(token===run){stop();el('notice').textContent='示范音加载失败，请检查网络并再点一次播放。'}}
@@ -100,7 +41,7 @@ function say(text,role,next){
  playPart(0);
 }
 window.addEventListener('pagehide',stop);
-function wordInfo(button,row,panel){
+function wordInfo(button,row,panel,listen=true){
  const word=button.textContent,w=word.toLowerCase();
  const group=row.parts.find(([s])=>s.toLowerCase().split(/[^a-z-]+/).includes(w));
  button.parentElement.querySelector('[aria-pressed]')?.removeAttribute('aria-pressed');
@@ -108,7 +49,8 @@ function wordInfo(button,row,panel){
  panel.replaceChildren(make('strong',word),'　'+(sceneGloss[w]||'专名'));
  if(group)panel.append(make('div',group.join(' · ')));
  if(w==='memesan'||w==='pemesanan')panel.append(make('div','pesan（订） → memesan（预订） / pemesanan（预订事项）。例：Ini konfirmasi pemesanan saya. 这是我的预订确认单。'));
- stop();say(word,row.role);
+ addWordLink(panel,button,row.text,id,active);
+ if(listen){stop();say(word,row.role)}
 }
 const sceneHeaders={
  airport:['✈︎','Di bandara'],border:['▤','Di imigrasi dan bea cukai'],
@@ -172,6 +114,7 @@ function render(){
  }
  const playbar=make('div','');playbar.className='playbar';const listen=btn('▶　听这句',()=>{stop();say(r.text,r.role)});listen.className='primary';playbar.append(listen,speeds());
  card.append(meta,progress,sentence,zh,hint,playbar);
+ restoreWord(sentence,active,b=>wordInfo(b,r,hint,false));
  const detail=make('details','');detail.append(make('summary','句子结构'));
  const chunks=make('div','');chunks.id='structure';for(const [w,z] of r.parts){const chip=make('span',w);chip.append(make('small',z));chunks.append(chip)}detail.append(chunks,make('p',r.rule));
  const example=examples[id];if(r.title===example[0])detail.append(make('p',example[1]),make('p',example[2]));

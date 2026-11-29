@@ -35,10 +35,45 @@ function lastWord(){
  return null;
 }
 function lookupWord(token){
- const aliases={harganya:'harga',kembaliannya:'kembalian',uangnya:'uang',belas:'lima belas',puluh:'dua puluh'};
+ const aliases={harganya:'harga',kembaliannya:'kembalian',uangnya:'uang',belas:'belas',puluh:'puluh'};
  const term=aliases[token.toLowerCase()]||token.toLowerCase();
  for(const [set,group] of Object.entries(wordSets)){
    const found=group.items.find(w=>w[0].toLowerCase()===term);
    if(found)return {set,term:found[0]};
  }
+}
+
+wordSets.actions={name:'常用动作',icon:'Aa',sample:'pesan · memesan · pemesanan',items:[
+ ['pesan','点、订','在餐厅常用 pesan 点餐。酒店预订常用同词根的 memesan。'],
+ ['memesan','预订、点单','meN- 加 pesan，词首 p 脱落，成为 memesan。'],
+ ['pemesanan','预订事项','由 pesan 派生的名词，常用于 konfirmasi pemesanan（预订确认）。']
+]};
+wordSets.numbers.items.push(['belas','十几','dua 至 sembilan 加 belas，组成十二至十九。十一读 sebelas。'],['puluh','整十','dua puluh 是二十，lima puluh 是五十。']);
+function studyTokens(line){return line.toLowerCase().match(/[a-z]+(?:-[a-z]+)*/g)||[]}
+function contextualTerm(line,i){
+ const tokens=studyTokens(line),token=tokens[i];
+ for(const phrase of ['yang mana saja','yang mana','apa saja','di mana']){
+   const parts=phrase.split(' ');
+   for(let j=Math.max(0,i-parts.length+1);j<=i;j++){
+     if(parts.every((w,n)=>w===tokens[j+n]))return {set:'questions',term:phrase};
+   }
+ }
+ if(token==='pesanannya')return {set:'actions',term:'pesan'};
+ return token&&lookupWord(token);
+}
+function addWordLink(panel,button,line,scene,card){
+ const tokens=studyTokens(line),word=button.textContent.toLowerCase();
+ const same=[...button.parentElement.querySelectorAll('button')].filter(b=>b.textContent.toLowerCase()===word);
+ const pos=tokens.map((w,i)=>w===word?i:-1).filter(i=>i>=0)[same.indexOf(button)];
+ const term=contextualTerm(line,pos);if(!term)return;
+ const q=new URLSearchParams({set:term.set,word:term.term,scene,card:card+1,token:pos});
+ const link=document.createElement('a');link.href='words.html?'+q;link.textContent='查看 '+term.term+' 的场景用法 ›';panel.append(link);
+}
+function restoreWord(line,card,select){
+ const q=new URLSearchParams(location.search);
+ if(!q.has('token')||Number(q.get('card'))!==card+1)return;
+ const i=Number(q.get('token')),word=studyTokens(line.textContent)[i];
+ const nth=studyTokens(line.textContent).slice(0,i).filter(t=>t===word).length;
+ const b=[...line.querySelectorAll('button')].filter(b=>b.textContent.toLowerCase()===word)[nth];
+ if(b)select(b);
 }
