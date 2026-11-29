@@ -100,12 +100,15 @@ function say(text,role,next){
  playPart(0);
 }
 window.addEventListener('pagehide',stop);
-function wordInfo(word,row){
- const dialog=el('word');dialog.replaceChildren();const w=word.toLowerCase(),group=row.parts.find(([s])=>s.toLowerCase().split(/[^a-z-]+/).includes(w));
- dialog.append(make('h2',word),make('p',sceneGloss[w]||'专名'),btn('听单词',()=>{stop();say(word,row.role)}));
- if(group)dialog.append(make('h3','本句用法'),make('p',group.join(' · ')));
- if(w==='memesan'||w==='pemesanan')dialog.append(make('p','pesan（订） → memesan（预订） / pemesanan（预订事项）。例：Ini konfirmasi pemesanan saya. 这是我的预订确认单。'));
- dialog.append(btn('关闭',()=>dialog.close()));dialog.showModal();
+function wordInfo(button,row,panel){
+ const word=button.textContent,w=word.toLowerCase();
+ const group=row.parts.find(([s])=>s.toLowerCase().split(/[^a-z-]+/).includes(w));
+ button.parentElement.querySelector('[aria-pressed]')?.removeAttribute('aria-pressed');
+ button.setAttribute('aria-pressed','true');
+ panel.replaceChildren(make('strong',word),'　'+(sceneGloss[w]||'专名'));
+ if(group)panel.append(make('div',group.join(' · ')));
+ if(w==='memesan'||w==='pemesanan')panel.append(make('div','pesan（订） → memesan（预订） / pemesanan（预订事项）。例：Ini konfirmasi pemesanan saya. 这是我的预订确认单。'));
+ stop();say(word,row.role);
 }
 const sceneHeaders={
  airport:['✈︎','Di bandara'],border:['▤','Di imigrasi dan bea cukai'],
@@ -160,8 +163,13 @@ function render(){
  const meta=make('div','');meta.className='meta';meta.append(make('b',lesson.roles[r.role]+' · '+r.title),make('span',(active+1)+' / '+all.length));
  const progress=make('progress','');progress.max=all.length;progress.value=active+1;progress.setAttribute('aria-label','课程进度');
  const sentence=make('div','');sentence.id='line';sentence.lang='id';
- for(const token of r.text.match(/[A-Za-z]+(?:-[A-Za-z]+)*|[^A-Za-z]+/g)){sentence.append(/^[a-z]/i.test(token)?btn(token,()=>wordInfo(token,r)):document.createTextNode(token))}
- const zh=make('p',r.zh);zh.id='zh';const hint=make('aside','点原句中的词，听发音、看释义。');hint.id='wordInfo';
+ const zh=make('p',r.zh);zh.id='zh';
+ const hint=make('aside','点原句中的词，听发音、看释义。');hint.id='wordInfo';hint.setAttribute('aria-live','polite');hint.setAttribute('aria-atomic','true');
+ for(const token of r.text.match(/[A-Za-z]+(?:-[A-Za-z]+)*|[^A-Za-z]+/g)){
+   if(/^[a-z]/i.test(token)){
+     const button=btn(token,()=>wordInfo(button,r,hint));sentence.append(button);
+   }else sentence.append(document.createTextNode(token));
+ }
  const playbar=make('div','');playbar.className='playbar';const listen=btn('▶　听这句',()=>{stop();say(r.text,r.role)});listen.className='primary';playbar.append(listen,speeds());
  card.append(meta,progress,sentence,zh,hint,playbar);
  const detail=make('details','');detail.append(make('summary','句子结构'));
