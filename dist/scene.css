@@ -1,0 +1,8 @@
+.scene #transcript li:not(.guest)::before{content:attr(data-icon)}
+.scene #transcript .third b{background:#e8e4f1;color:#554669}
+.scene #transcript .third::before{background:#e8e4f1;color:#554669}
+.scene #transcript li{scroll-margin-bottom:calc(155px + var(--section-bar))}
+.scene #choices>label+label{margin-top:12px}
+.scene #choices select,.scene #choices>label>input{font:inherit;color:var(--ink);min-width:0;width:100%;min-height:44px;background:white;border:1px solid #b5c1b6;border-radius:8px;padding:6px 10px}
+.scene .credits,.scene #notice{display:block;margin:0 6% 12px}
+.scene #notice:empty{display:none}
