@@ -6,10 +6,17 @@ const player=new Audio();
 bindSpeed(player);
 window.addEventListener('pagehide',()=>player.pause());
 function audioUrl(text){return 'audio/'+text.toLowerCase().replace(/[^a-z]+/g,'-').replace(/-$/,'')+'.wav'}
-function play(url){
+function play(url, fallbackText){
  player.src=url;player.playbackRate=player.defaultPlaybackRate;
  el('msg').textContent='';
- player.play().catch(e=>{if(e.name!=='AbortError')el('msg').textContent='音频未能播放，请重试。'});
+ player.play().catch(e=>{
+   if(e.name==='AbortError')return;
+   if(fallbackText && typeof speakIdFallback==='function' && speakIdFallback(fallbackText, player.defaultPlaybackRate)){
+     el('msg').textContent='已使用设备印尼语朗读示范。';
+     return;
+   }
+   el('msg').textContent='音频未能播放，请重试。';
+ });
 }
 function record(term){
  try{localStorage.setItem('kopi-vocab-progress',JSON.stringify({set,term,updated:Date.now()}))}catch{}
@@ -35,24 +42,120 @@ function vocabVisual(id){
  tile.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+(icons[id]||icons.questions)+'</svg>';
  return tile;
 }
+function buildSearchIndex(){
+ const rows=[];
+ for(const [sid,ws] of Object.entries(wordSets)){
+   for(const item of ws.items||[]){
+     rows.push({text:item[0],zh:item[1]+(item[2]?' · '+item[2]:''),badge:ws.name,href:wordUrl(sid,item[0]),play:()=>play(audioUrl(item[0]),item[0])});
+   }
+ }
+ for(const [eid,et] of Object.entries(expressionTopics||{})){
+   for(const item of et[3]||[]){
+     rows.push({text:item[3]||item[0],zh:item[4]||item[1],badge:et[0],href:'words.html?set='+encodeURIComponent(eid),play:()=>play(audioUrl(item[3]||item[0]),item[3]||item[0])});
+   }
+ }
+ if(typeof makeCards==='function'){
+   makeCards(order).forEach((c,i)=>{
+     rows.push({text:c.text,zh:c.zh,badge:'咖啡厅',href:'study.html?card='+(i+1),play:()=>play(audioUrl(c.text),c.text)});
+   });
+ }
+ if(typeof lessons==='object'){
+   for(const [lid,l] of Object.entries(lessons)){
+     const srows=sceneRows(lid,{});
+     srows.forEach((r,i)=>{
+       rows.push({text:r.text,zh:r.zh,badge:l.name,href:'scene.html?scene='+lid+'&mode=study&card='+(i+1),play:()=>{
+         const clips=typeof audioParts==='function'?audioParts(r.text,r.role):[];
+         if(clips.length)play('audio/roles/'+clips[0]+'.mp3',r.text);
+         else play(audioUrl(r.text),r.text);
+       }});
+     });
+   }
+ }
+ return rows;
+}
+function mountSearchAndNotebook(){
+ const tools=document.createElement('section');tools.className='vocab-tools';
+ tools.innerHTML=
+   '<div class="search-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.65" y2="16.65"/></svg><input id="globalSearch" type="search" placeholder="搜中/印尼语短语（如 冰、找零、机场、jam）" autocomplete="off"></div>'+
+   '<div id="searchResults" class="search-results" hidden></div>';
+ el('entries').append(tools);
+
+ const input=tools.querySelector('#globalSearch');
+ const resBox=tools.querySelector('#searchResults');
+ let index=null;
+ input.oninput=()=>{
+   const q=input.value.trim().toLowerCase();
+   if(!q){resBox.hidden=true;resBox.replaceChildren();return}
+   if(!index)index=buildSearchIndex();
+   const hits=index.filter(r=>r.text.toLowerCase().includes(q)||r.zh.toLowerCase().includes(q)||r.badge.toLowerCase().includes(q)).slice(0,12);
+   resBox.hidden=false;
+   resBox.replaceChildren();
+   if(!hits.length){
+     const empty=document.createElement('p');empty.className='search-empty';empty.textContent='没找到匹配词条，试试更短的关键词（如 kopi、多少、机场）。';
+     resBox.append(empty);return;
+   }
+   for(const h of hits){
+     const row=document.createElement('div');row.className='search-hit';
+     const body=document.createElement('a');body.href=h.href;body.className='search-hit-copy';
+     const t=document.createElement('strong');t.lang='id';t.textContent=h.text;
+     const z=document.createElement('small');z.textContent=h.badge+' · '+h.zh;
+     body.append(t,z);
+     const hear=document.createElement('button');hear.type='button';hear.className='listen';hear.textContent='▶ 听';
+     hear.onclick=h.play;
+     row.append(body,hear);resBox.append(row);
+   }
+ };
+
+ if(typeof kopiNotebook!=='undefined'){
+   const nb=document.createElement('details');nb.id='notebook';nb.className='notebook-panel';
+   if(location.hash==='#notebook')nb.open=true;
+   const sum=document.createElement('summary');
+   const listWrap=document.createElement('div');listWrap.className='notebook-list';
+   function renderNb(){
+     const items=kopiNotebook.list();
+     sum.textContent='我的生词与错题本（'+items.length+'）';
+     listWrap.replaceChildren();
+     if(!items.length){
+       const p=document.createElement('p');p.className='search-empty';p.textContent='练习中答错的数字/发音，或在学习页点「☆ 收藏」的句子会自动收集到这里。';
+       listWrap.append(p);return;
+     }
+     for(const item of items){
+       const row=document.createElement('div');row.className='notebook-item';
+       const info=document.createElement('a');info.href=item.href||'words.html';info.className='search-hit-copy';
+       const strong=document.createElement('strong');strong.lang='id';strong.textContent=item.text;
+       const sm=document.createElement('small');sm.textContent=item.source+(item.zh?' · '+item.zh:'');
+       info.append(strong,sm);
+       const acts=document.createElement('div');acts.className='notebook-acts';
+       const hear=document.createElement('button');hear.type='button';hear.className='listen';hear.textContent='听';
+       hear.onclick=()=>play(item.audio||audioUrl(item.text),item.text);
+       const del=document.createElement('button');del.type='button';del.className='listen';del.textContent='已掌握';
+       del.onclick=()=>{kopiNotebook.remove(item.id);renderNb()};
+       acts.append(hear,del);row.append(info,acts);listWrap.append(row);
+     }
+   }
+   nb.append(sum,listWrap);
+   el('entries').append(nb);
+   renderNb();
+ }
+}
 function directory(){
  const groups=[
-   ['数量与计时',[['numbers','satu · dua · tiga'],['money','ribu · rupiah'],['quantity','gelas · porsi'],['time','jam · hari']]],
+   ['数量与计时',[['numbers','satu · dua · tiga'],['money','ribu · rupiah'],['quantity','gelas · porsi'],['time','jam · hari · besok']]],
    ['人物与指代',[['people','kami · kita'],['choice','ini · itu · yang mana']]],
    ['行动与位置',[['actions','pesan · memesan'],['place','di · ke · dari'],['state','sudah · belum'],['request','mau · tolong']]],
    ['提问与连接',[['questions','apa · berapa'],['connect','dan · kalau']]]
  ];
  if(el('vocabSub'))el('vocabSub').hidden=false;
+ mountSearchAndNotebook();
  for(const [name,topics] of groups){
    const section=document.createElement('section'),heading=document.createElement('h2'),grid=document.createElement('div');
    section.className='vocabGroup';heading.textContent=name;grid.className='vocabGrid';
    for(const [id,sample] of topics){
-     const planned=id==='time',card=document.createElement(planned?'div':'a');
-     card.className='vocabCard'+(planned?' is-planned':'');if(!planned)card.href=wordUrl(id);
-     const title=document.createElement('strong');title.textContent=planned?'时间与日期':wordSets[id]?.name||expressionTopics[id][0];
+     const card=document.createElement('a');
+     card.className='vocabCard';card.href=wordUrl(id);
+     const title=document.createElement('strong');title.textContent=wordSets[id]?.name||expressionTopics[id][0];
      const words=document.createElement('small');words.lang='id';words.textContent=sample;
      card.append(vocabVisual(id),title,words);
-     if(planned){const status=document.createElement('span');status.className='vocabStatus';status.textContent='规划中';card.append(status)}
      grid.append(card);
    }
    section.append(heading,grid);el('entries').append(section);
@@ -104,14 +207,22 @@ function collection(){
      const label=document.createElement('small');label.textContent='咖啡厅例句';
      const phrase=document.createElement('strong');phrase.lang='id';phrase.textContent=example;
      const trans=document.createElement('p');trans.textContent=translation;
-     const hear=document.createElement('button');hear.textContent='听例句';hear.onclick=()=>play(audioUrl(example));
+     const hear=document.createElement('button');hear.textContent='听例句';hear.onclick=()=>play(audioUrl(example),example);
      const link=document.createElement('a');link.href='study.html?'+new URLSearchParams({card,set,word:term});
      link.textContent='去咖啡厅练'+(card===4?'这句':'这一轮')+' ›';
      panel.append(label,phrase,trans,hear);
      if(card)panel.append(link);
    }
+   if(typeof kopiNotebook!=='undefined'){
+     const fav=document.createElement('button');fav.type='button';fav.className='fav-pill';
+     const nid='word:'+set+':'+term;
+     const paint=()=>{const on=kopiNotebook.has(nid);fav.textContent=on?'★ 已收藏':'☆ 收藏';fav.setAttribute('aria-pressed',String(on))};
+     paint();
+     fav.onclick=()=>{kopiNotebook.toggle({id:nid,text:term,zh:meaning,source:group.name,href:wordUrl(set,term)});paint()};
+     panel.append(fav);
+   }
    const usage=document.createElement('a');usage.href=wordUrl(set,term);usage.textContent='查看场景用法 ›';panel.append(usage);
-   toggle.onclick=()=>select(index);listen.onclick=()=>{select(index);hearTerm(term)};
+   toggle.onclick=()=>select(index);listen.onclick=()=>{select(index);play(audioUrl(term),term)};
    row.append(toggle,listen,panel);entries.push({toggle,panel,row});el('entries').append(row);
  });
  const prior=group.items.findIndex(w=>w[0]===query.get('word'));

@@ -74,7 +74,23 @@ function setControl(on){
  const b=el('playAll');b.textContent=on?'Ⅱ':'▶';b.setAttribute('aria-label',on?'暂停':'播放');
 }
 function renderDialogue(all){
- const list=make('ol','');list.id='transcript';list.setAttribute('aria-label','双语对话');root.append(list);
+ let blindMode='both', roleplay=false;
+ const bar=make('div','');bar.className='practice-bar';
+ for(const [key,label] of [['both','双语'],['hide-zh','藏中文'],['blind-all','纯盲听']]){
+   const b=btn(label,()=>{
+     blindMode=key;
+     bar.querySelectorAll('[data-blind]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.blind===key)));
+     list.classList.toggle('hide-zh',key==='hide-zh');
+     list.classList.toggle('blind-all',key==='blind-all');
+   });
+   b.dataset.blind=key;b.setAttribute('aria-pressed',String(key==='both'));bar.append(b);
+ }
+ const rpBtn=btn('我当顾客（留白跟读）',()=>{
+   roleplay=!roleplay;rpBtn.setAttribute('aria-pressed',String(roleplay));
+   el('notice').textContent=roleplay?'已开启角色扮演：轮到你的台词时会自动停顿 4 秒供开口跟读。':'';
+ });
+ rpBtn.className='roleplay-btn';rpBtn.setAttribute('aria-pressed','false');bar.append(rpBtn);
+ const list=make('ol','');list.id='transcript';list.setAttribute('aria-label','双语对话');root.append(bar,list);
  const buttons=[];
  const player=make('div','');player.className='player';
  const seek=make('input','');seek.id='seek';seek.type='range';seek.min=1;seek.max=all.length;seek.step=1;seek.setAttribute('aria-label','选择对话句子');
@@ -89,7 +105,15 @@ function renderDialogue(all){
  function play(i){
    if(i>=all.length){stop();return}
    select(i,true);
-   say(all[i].text,all[i].role,()=>{const token=run;const pause=all[i+1]?.role===all[i].role?190:all[i].text.endsWith('?')?380:275;setTimeout(()=>{if(run===token)play(i+1)},pause)});
+   const proceed=()=>say(all[i].text,all[i].role,()=>{const token=run;const pause=all[i+1]?.role===all[i].role?190:all[i].text.endsWith('?')?380:275;setTimeout(()=>{if(run===token)play(i+1)},pause)});
+   if(roleplay && all[i].role===0){
+     const token=run;
+     el('notice').textContent='轮到你开口说：“'+all[i].zh+'”（4 秒后播示范音）';
+     setTimeout(()=>{if(run===token){el('notice').textContent='';proceed()}},4000);
+   }else{
+     el('notice').textContent='';
+     proceed();
+   }
  }
  function start(i){stop();playing=true;setControl(true);play(i)}
  seek.oninput=()=>{const i=Number(seek.value)-1;if(playing)start(i);else select(i,true)};
@@ -151,6 +175,21 @@ function render(){
    wrap.append(input);choices.append(wrap);
  }
  if(choices.childElementCount)card.append(choices);card.append(detail);
+ if(typeof renderCasualTipBlock==='function'){
+   const tip=renderCasualTipBlock(r.text);
+   if(tip)card.append(tip);
+ }
+ if(typeof kopiNotebook!=='undefined'){
+   const nid=id+':'+active+':'+r.text;
+   const fav=btn('',()=>{
+     kopiNotebook.toggle({id:nid,text:r.text,zh:r.zh,source:lesson.name+'收藏',href:href('study',active)});
+     paintFav();
+   });
+   fav.className='fav-pill';
+   function paintFav(){const on=kopiNotebook.has(nid);fav.textContent=on?'★ 已收藏':'☆ 收藏';fav.setAttribute('aria-pressed',String(on))}
+   paintFav();
+   listen.after(fav);
+ }
  const drill=make('section','');
  const field=r.fields.split(' ').find(Boolean);let variant;
  if(field){

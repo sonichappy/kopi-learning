@@ -34,7 +34,7 @@ const fields = [
 ];
 const totalOf = o => Number(o.unit) * (o.count === 'dua' ? 2 : 1);
 const paidOf = o => o.cash === 'exact' ? totalOf(o) : Number(o.cash);
-const rp = thousands => (1000*thousands).toLocaleString('en-US');
+const rp = thousands => (1000*thousands).toLocaleString('id-ID');
 function optionsFor(o, name, options) {
  if (name === 'confirm') {
    const action = paidOf(o) === totalOf(o) ? '确认金额刚好' : '报找零';

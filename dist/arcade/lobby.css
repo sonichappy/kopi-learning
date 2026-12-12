@@ -314,3 +314,86 @@
   .paired-games { gap: 9px; }
   .game-card { padding: 12px; }
 }
+
+/* Clickable Unlocked Game Shelf Links & Utility Bar */
+.game-shelf li { padding: 0; }
+.shelf-link {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  width: 100%;
+  padding: 13px 15px;
+  color: var(--ink);
+  text-decoration: none;
+  border-radius: var(--radius-lg);
+  transition: background-color 0.14s ease;
+}
+.shelf-link:hover { background: #FFFEFC; }
+.shelf-go {
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: var(--jade);
+  flex: none;
+}
+.shelf-go.is-terra { color: var(--terra); }
+
+.home-tools {
+  margin-top: 24px;
+  display: grid;
+  gap: 10px;
+}
+.tool-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 16px;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 2px 0 var(--lip);
+  text-decoration: none;
+  color: var(--ink);
+}
+.tool-row strong { font-size: 0.95rem; font-weight: 800; display: block; }
+.tool-row small { font-size: 0.8rem; color: var(--muted); }
+.tool-pill {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--leaf);
+  color: var(--jade);
+  font-size: 0.78rem;
+  font-weight: 750;
+  flex: none;
+}
+.backup-box {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 2px 0 var(--lip);
+  padding: 12px 16px;
+}
+.backup-box summary { font-size: 0.9rem; color: var(--muted); }
+.backup-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.backup-actions button, .import-label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 38px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--paper);
+  border: 1.5px solid var(--border);
+  box-shadow: 0 2px 0 var(--lip);
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--ink);
+  cursor: pointer;
+}
+.import-label input { display: none; }
+#backupStatus { margin: 8px 0 0; font-size: 0.82rem; color: var(--jade); font-weight: 650; }

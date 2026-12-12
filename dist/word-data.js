@@ -48,6 +48,20 @@ wordSets.actions={name:'常用动作',icon:'Aa',sample:'pesan · memesan · peme
  ['memesan','预订、点单','meN- 加 pesan，词首 p 脱落，成为 memesan。'],
  ['pemesanan','预订事项','由 pesan 派生的名词，常用于 konfirmasi pemesanan（预订确认）。']
 ]};
+wordSets.time={name:'时间与日期',icon:'◷',sample:'jam · hari · besok',items:[
+ ['waktu','时间','泛指时间，如 Ada waktu?（有时间吗？）。','Ada waktu sebentar?','有一小会儿时间吗？',0],
+ ['sebentar','片刻、一会儿','常用在 tunggu sebentar（稍等一下）。','Silakan tunggu sebentar.','请稍等一下。',7],
+ ['kapan','什么时候','询问时间的疑问词，可放句首。','Kapan pesawatnya berangkat?','飞机什么时候起飞？',0],
+ ['jam','点钟、小时','报整点用 jam＋数字，如 jam delapan（八点）。','Sekarang jam berapa?','现在几点了？',0],
+ ['hari','天、日子','与数字连用表示几天，如 tiga hari（三天）。','Saya tinggal tiga hari.','我待三天。',0],
+ ['hari ini','今天','hari（天）＋ ini（这）＝今天。','Hari ini panas sekali.','今天很热。',0],
+ ['besok','明天','约时间或确认次日安排极高频，常搭 pagi（明早）。','Bagaimana kalau besok pagi?','改到明天早上怎么样？',0],
+ ['kemarin','昨天','说明过去发生的事情，无需动词变位。','Saya tiba kemarin malam.','我昨晚到的。',0],
+ ['pagi','早上（约 5–10 点）','打招呼说 Selamat pagi!（早上好）。','Selamat pagi, mau pesan kopi?','早上好，想点咖啡吗？',0],
+ ['siang','中午/午后（约 11–14 点）','打招呼说 Selamat siang!（下午好/午安）。','Selamat siang, meja untuk dua orang.','午安，两位用餐。',0],
+ ['sore','傍晚（约 15–18 点）','印尼下午茶与下班高峰时段问候 Selamat sore!。','Kita ketemu sore ini ya.','我们今天傍晚见吧。',0],
+ ['malam','晚上（约 19 点后）','打招呼与晚安都可用 Selamat malam!。','Selamat malam, saya mau check-in.','晚上好，我要办理入住。',0]
+]};
 wordSets.numbers.items.push(['belas','十几','dua 至 sembilan 加 belas，组成十二至十九。十一读 sebelas。'],['puluh','整十','dua puluh 是二十，lima puluh 是五十。']);
 function studyTokens(line){return line.toLowerCase().match(/[a-z]+(?:-[a-z]+)*/g)||[]}
 function contextualTerm(line,i){

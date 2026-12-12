@@ -3,7 +3,8 @@ function numberSpeaking(root){
  panel.className='speaking';
  root.append(panel);
  const historyKey='kopi-speaking-history';
- let questions=[],index=0,misses=[],started,mode='自动辨数',recording='',sample='',recorder;
+ const hasSpeechRec=Boolean(window.SpeechRecognition||window.webkitSpeechRecognition);
+ let questions=[],index=0,misses=[],started,mode=hasSpeechRec?'自动辨数':'练习',recording='',sample='',recorder;
  let boardCleanup=()=>{};
  let low=1,high=100,count=5,generation=0;
  const own=new Audio();
@@ -24,7 +25,7 @@ function numberSpeaking(root){
  window.addEventListener('pageshow',event=>{if(event.persisted)setup()});
  function setup(){
    clear();
-   panel.innerHTML='<form><label>最小数字<input name="low" type="number" required></label><label>最大数字<input name="high" type="number" required></label><label>题数<input name="count" type="number" required></label><label>模式<select name="mode"><option>自动辨数</option><option>练习</option><option>测试</option></select></label><small>自动辨数使用设备浏览器的印尼语识别服务，语音可能交由服务商处理。练习和测试模式可录音自评。</small><button>开始挑战</button></form>';
+   panel.innerHTML='<form><label>最小数字<input name="low" type="number" required></label><label>最大数字<input name="high" type="number" required></label><label>题数<input name="count" type="number" required></label><label>模式<select name="mode"><option>自动辨数</option><option>练习</option><option>测试</option></select></label><small>'+(hasSpeechRec?'自动辨数使用设备浏览器的印尼语识别服务；若网络或环境不便，也可切到练习模式录音自评。':'当前浏览器不支持自动语音识别，已自动为你切换到「练习（录音自评）」模式，可正常录音对照示范音练习。')+'</small><button>开始挑战</button></form>';
    const form=panel.firstElementChild,f=form.elements;
    for(const [key,value,min,max] of [['low',low,0,999999999999],['high',high,0,999999999999],['count',count,1,100]]){
      Object.assign(f[key],{value,min,max,step:1,inputMode:'numeric'});
@@ -130,6 +131,11 @@ function numberSpeaking(root){
    const summary=right+' / '+index+' 题自评读对 · '+seconds+' 秒 · '+(right*60/seconds).toFixed(1)+' 题/分钟';
    panel.innerHTML='<h2>本轮成绩</h2><p>'+summary+'</p><div class="actions"><button id="retry">重练这几题（'+misses.length+'）</button><button id="restart">重新设置</button></div>';
    el('retry').disabled=!misses.length;el('retry').onclick=()=>begin([...misses]);el('restart').onclick=setup;
+   if(typeof kopiNotebook!=='undefined'){
+     for(const missedNum of misses){
+       kopiNotebook.add({id:'num:'+missedNum,text:format(missedNum)+' · '+reading(missedNum),zh:'数字朗读错题',source:'朗读错题',href:'words.html?set=numbers&view=speak'});
+     }
+   }
    try{
      const history=JSON.parse(localStorage.getItem(historyKey)||'[]');
      history.unshift({summary,mode,date:new Date().toLocaleDateString()});

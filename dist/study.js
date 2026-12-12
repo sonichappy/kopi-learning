@@ -130,6 +130,23 @@ function render(keepInput=false){
    label.textContent=role;part.append(phrase,label);return part;
  }));
  el('pattern').textContent=card.note;
+ // Casual Jakarta speech tip + Bookmark button
+ document.querySelectorAll('.casualTip').forEach(n=>n.remove());
+ if(typeof renderCasualTipBlock==='function'){
+   const tip=renderCasualTipBlock(card.text);
+   if(tip)el('structure').parentElement.after(tip);
+ }
+ if(typeof kopiNotebook!=='undefined'){
+   let fav=el('favSentence');
+   if(!fav){
+     fav=document.createElement('button');fav.id='favSentence';fav.type='button';fav.className='fav-pill';
+     el('normal').after(fav);
+   }
+   const nid='cafe:'+at+':'+card.text;
+   const paint=()=>{const on=kopiNotebook.has(nid);fav.textContent=on?'★ 已收藏':'☆ 收藏';fav.setAttribute('aria-pressed',String(on))};
+   paint();
+   fav.onclick=()=>{kopiNotebook.toggle({id:nid,text:card.text,zh:card.zh,source:'咖啡厅收藏',href:'study.html?card='+(at+1)});paint()};
+ }
 }
 el('prev').onclick=()=>{at--;render();scrollTo(0,0)};
 el('next').onclick=()=>{at++;render();scrollTo(0,0)};

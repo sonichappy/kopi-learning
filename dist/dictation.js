@@ -88,6 +88,9 @@ function numberDictation(root) {
       q.input.value=raw;
       const correct=dictationInteger(raw)===q.value;
       if(correct)score++;
+      else if(typeof kopiNotebook!=='undefined'){
+        kopiNotebook.add({id:'num:'+q.value,text:q.value.toLocaleString('id-ID')+' · '+q.phrase,zh:'听音辨数错题',source:'听写错题',href:'words.html?set=numbers&view=listen'});
+      }
       q.input.readOnly=true;
       list.append(q.row);
       q.note.textContent=(correct?'正确':raw.trim()?'错误':'未答')+' · '+q.value+' · '+q.phrase;
