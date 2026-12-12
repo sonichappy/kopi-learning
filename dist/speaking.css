@@ -1,17 +1,117 @@
-.speaking{background:#fbf4e4;color:#183e30;border:1px solid #dac7a1;border-radius:18px;padding:clamp(16px,4vw,32px)}
-.speaking form,.speaking .actions{display:grid;gap:12px}
-.speaking label{display:grid;gap:4px}
-.speaking input,.speaking select,.speaking button{font:inherit;min-height:44px;border:1px solid #bdac8e;border-radius:9px;padding:8px 12px;color:#183e30;background:#fffaf0}
-.speaking button:first-of-type,.speaking form button{background:#174b37;color:white}
-.speaking button:disabled{opacity:.5}
-.speaking .numeral{font:700 clamp(2rem,8vw,4rem) Georgia,serif;overflow-wrap:anywhere;margin:24px 0;text-align:center}
-.spoken-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.speaking .spoken-grid button{display:grid;align-content:center;gap:4px;min-height:82px;background:#fffaf0;color:#193c31;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-.spoken-grid strong{font-size:clamp(1rem,5vw,1.6rem);overflow-wrap:anywhere}
-.speaking .spoken-grid [data-grade="right"]{background:#e1f1df;color:#196032;border-color:#74a681}
-.speaking .spoken-grid [data-grade="wrong"]{background:#ffebe5;color:#982d20;border-color:#c78478}
-.spoken-grid button{position:relative}
-.spoken-grid .mic-level{display:none;height:7px;border-radius:6px;background:linear-gradient(to right,#18864b var(--mic-level,0%),#d4dccf var(--mic-level,0%));pointer-events:none}
-.speaking .spoken-grid [data-recording]{border:2px solid #28774b;box-shadow:0 0 0 2px #87bb9066}
-.spoken-grid [data-recording] .mic-level{display:block}
-.spoken-grid [data-recording] small{color:#155631;font-weight:700}
+/* 看数读音 · 口语练习板 — Refined Variant A */
+.speaking {
+  background: var(--surface);
+  color: var(--ink);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-xl);
+  box-shadow: 0 3px 0 var(--lip);
+  padding: clamp(16px, 4vw, 24px);
+  margin-top: 8px;
+}
+.speaking form, .speaking .actions {
+  display: grid;
+  gap: 12px;
+}
+.speaking label {
+  display: grid;
+  gap: 5px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+.speaking input, .speaking select {
+  font: inherit;
+  min-height: 44px;
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  padding: 8px 12px;
+  color: var(--ink);
+  background: var(--paper);
+}
+.speaking button {
+  font: inherit;
+  min-height: 44px;
+  border-radius: 12px;
+  padding: 8px 14px;
+}
+.speaking button:first-of-type, .speaking form button {
+  background: var(--terra);
+  color: #FFFFFF;
+  border-color: var(--terra);
+  box-shadow: 0 3px 0 var(--terra-dark);
+}
+.speaking button:first-of-type:hover:not(:disabled),
+.speaking form button:hover:not(:disabled) {
+  background: #C6502D;
+  border-color: #C6502D;
+}
+.speaking button:disabled { opacity: 0.45; }
+
+.speaking .numeral {
+  font-family: "Plus Jakarta Sans", var(--font-sans);
+  font-weight: 850;
+  font-size: clamp(2.1rem, 8.5vw, 3.4rem);
+  font-variant-numeric: tabular-nums;
+  color: var(--terra);
+  overflow-wrap: anywhere;
+  margin: 20px 0;
+  text-align: center;
+  letter-spacing: -0.02em;
+}
+
+.spoken-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.speaking .spoken-grid button {
+  position: relative;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 4px;
+  min-height: 86px;
+  background: var(--paper);
+  color: var(--ink);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: 0 3px 0 var(--lip);
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.spoken-grid strong {
+  font-family: "Plus Jakarta Sans", var(--font-sans);
+  font-size: clamp(1.05rem, 5vw, 1.45rem);
+  font-weight: 850;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.speaking .spoken-grid [data-grade="right"] {
+  background: var(--leaf);
+  color: var(--jade-dark);
+  border-color: var(--jade);
+  box-shadow: 0 3px 0 rgba(19, 122, 103, 0.28);
+}
+.speaking .spoken-grid [data-grade="wrong"] {
+  background: var(--terra-soft);
+  color: var(--terra-dark);
+  border-color: var(--terra);
+  box-shadow: 0 3px 0 rgba(217, 93, 57, 0.25);
+}
+.spoken-grid .mic-level {
+  display: none;
+  width: 82%;
+  height: 7px;
+  border-radius: 999px;
+  background: linear-gradient(to right, var(--jade) var(--mic-level, 0%), var(--tile-border) var(--mic-level, 0%));
+  pointer-events: none;
+}
+.speaking .spoken-grid [data-recording] {
+  border: 2px solid var(--jade);
+  background: var(--leaf);
+  box-shadow: 0 0 0 3px rgba(19, 122, 103, 0.16);
+}
+.spoken-grid [data-recording] .mic-level { display: block; }
+.spoken-grid [data-recording] small { color: var(--jade-dark); font-weight: 750; }

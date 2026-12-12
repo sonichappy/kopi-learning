@@ -42,11 +42,40 @@ function renderCatalog(){
      button.onclick=()=>{category=name;renderCatalog()};get('filters').append(button);
    }
  }
+ const sceneMeta={
+   cafe:{id:'Di kedai kopi',svg:'<path d="M5 10h10v4a5 5 0 0 1-5 5h0a5 5 0 0 1-5-5v-4z"/><path d="M15 11h2a2.5 2.5 0 0 1 0 5h-2.2"/><path d="M8 6.5c0-1 .7-1.5.7-2.5M12 6.5c0-1 .7-1.5.7-2.5"/><line x1="4" y1="21" x2="17" y2="21"/>'},
+   airport:{id:'Di bandara',svg:'<path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>'},
+   border:{id:'Imigrasi',svg:'<rect x="4" y="5" width="16" height="14" rx="2.5"/><circle cx="10" cy="11" r="2"/><path d="M7.5 15.5a3 3 0 0 1 5 0"/><line x1="14.5" y1="10" x2="17.5" y2="10"/><line x1="14.5" y1="13.5" x2="17.5" y2="13.5"/>'},
+   taxi:{id:'Taksi',svg:'<path d="M5 11 7 6h10l2 5"/><rect x="3.5" y="11" width="17" height="6" rx="2"/><circle cx="7.5" cy="14" r="1"/><circle cx="16.5" cy="14" r="1"/><path d="M6 17v2M18 17v2M10 4h4"/>'},
+   hotel:{id:'Di hotel',svg:'<path d="M3 18v-8a1 1 0 0 1 1-1h5a2 2 0 0 1 2 2v7"/><path d="M11 13h8a2 2 0 0 1 2 2v3"/><line x1="3" y1="16" x2="21" y2="16"/><circle cx="7" cy="11.5" r="1.3"/>'},
+   restaurant:{id:'Di restoran',svg:'<path d="M5 4v6a3 3 0 0 0 6 0V4M8 4v16M16 4v16M16 4c2.5 0 4 2.5 4 5.5S18.5 14 16 14"/>'},
+   market:{id:'Di supermarket',svg:'<path d="M6 8h12l-1 11H7L6 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>'},
+   greet:{id:'Perkenalan',svg:'<path d="M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H9l-5 3V7z"/><line x1="8" y1="10" x2="16" y2="10"/><line x1="8" y1="13.5" x2="13" y2="13.5"/>'},
+   discuss:{id:'Diskusi',svg:'<circle cx="9" cy="8.5" r="2.8"/><path d="M3.5 18.5a5.5 5.5 0 0 1 11 0"/><circle cx="16.5" cy="9.5" r="2.2"/><path d="M15.5 18.5a4.5 4.5 0 0 1 5.5-3.2"/>'}
+ };
  get('courseList').replaceChildren(...available.filter(s=>category==='全部'||s.category===category).map(s=>{
-   const link=document.createElement('a');link.href=s.target;link.className='courseRow';
-   const icon=document.createElement('span');icon.className='courseIcon';icon.setAttribute('aria-hidden','true');icon.textContent=({airport:'✈',border:'▤',taxi:'🚕',hotel:'⚿',restaurant:'🍽',market:'🛒',greet:'☏',discuss:'☷'})[s.id]||'☕︎';
-   const copy=document.createElement('span'),title=document.createElement('strong'),sub=document.createElement('small');
-   title.textContent=s.name;sub.textContent=s.description;copy.append(title,sub);link.append(icon,copy);return link;
+   const link=document.createElement('a');link.href=s.target;link.className='courseRow';link.dataset.scene=s.id;
+   if(s.id==='cafe'){
+     link.insertAdjacentHTML('afterbegin','<svg class="kawung-wm" viewBox="0 0 120 120" fill="currentColor" aria-hidden="true"><circle cx="30" cy="30" r="18" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="30" cy="30" r="4"/><circle cx="90" cy="30" r="18" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="90" cy="30" r="4"/><circle cx="60" cy="60" r="20" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="60" cy="60" r="5"/></svg>');
+   }
+   const info=sceneMeta[s.id]||sceneMeta.cafe;
+   const icon=document.createElement('span');icon.className='courseIcon';icon.setAttribute('aria-hidden','true');
+   icon.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+info.svg+'</svg>';
+   const copy=document.createElement('div');copy.className='courseBody';
+   const head=document.createElement('div');head.className='courseTitleLine';
+   const title=document.createElement('strong');title.textContent=s.name;
+   const idSub=document.createElement('span');idSub.className='courseIdSub';idSub.lang='id';idSub.textContent=info.id;
+   head.append(title,idSub);
+   const sub=document.createElement('small');sub.textContent=s.description;
+   const tags=document.createElement('div');tags.className='courseTags';
+   if(s.saved){
+     const prog=document.createElement('span');prog.className='courseTag is-progress';prog.textContent='进行中 · '+(s.saved.card+1)+'/'+s.cards.length;
+     tags.append(prog);
+   }else{
+     const cat=document.createElement('span');cat.className='courseTag';cat.textContent=s.category;
+     tags.append(cat);
+   }
+   copy.append(head,sub,tags);link.append(icon,copy);return link;
  }));
  get('previewList').replaceChildren(...catalog.filter(s=>!s.dialogue).map(s=>{
    const span=document.createElement('span');span.textContent=s.name+' · '+s.description;return span;

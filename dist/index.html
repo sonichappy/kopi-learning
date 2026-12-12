@@ -1,27 +1,154 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>关键印尼语 · Key to Indonesian</title>
-<script>if(new URLSearchParams(location.search).has('card'))location.replace('cafe.html'+location.search+location.hash)</script>
-<link rel="stylesheet" href="site.css?v=sections13"><link rel="stylesheet" href="arcade/lobby.css?v=batik-layout2"></head>
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>关键印尼语 · Key to Indonesian</title>
+  <script>if(new URLSearchParams(location.search).has('card'))location.replace('cafe.html'+location.search+location.hash)</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@500;700;900&family=Plus+Jakarta+Sans:ital,wght@0,500;0,700;0,800;1,600&display=swap">
+  <link rel="stylesheet" href="site.css?v=variantA1">
+  <link rel="stylesheet" href="arcade/lobby.css?v=variantA1">
+</head>
 <body class="lobby-layout">
 <main class="lobby">
-  <img class="lobby-brand" src="arcade/batik-brand-header.jpg" alt="关键印尼语 · Key to Indonesian" width="887" height="305">
-  <h1>语言游戏厅</h1>
-<section class="paired-games" aria-label="数字听说游戏">
-    <article><img src="arcade/batik-listen.jpg" width="320" height="315" alt=""><h2>听音辨数</h2><p>听读音，写数字</p><a class="game-start" href="words.html?set=numbers&amp;view=listen">开始听辨</a></article>
-    <article><img src="arcade/batik-speak.jpg" width="320" height="315" alt=""><h2>看数读音</h2><p>看数字，读出来</p><a class="game-start" href="words.html?set=numbers&amp;view=speak">开始朗读</a></article>
-    <svg class="seam" viewBox="0 0 36 300" preserveAspectRatio="none" aria-hidden="true"><path d="M18 0 C-10 54 47 101 24 158 S9 241 18 300" fill="none" stroke="#e6b861" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>
-  </section>
-  <section aria-labelledby="more-games">
-    <h2 id="more-games">更多游戏</h2>
-    <ul class="game-shelf">
-      <li><img src="arcade/batik-match.jpg" alt="" width="372" height="174"><h3>发音配对</h3><small>筹备中</small></li>
-      <li><img src="arcade/batik-phrase.jpg" alt="" width="372" height="174"><h3>句子拼图</h3><small>筹备中</small></li>
-    </ul>
-  </section>
+  <div class="app-topbar">
+    <span class="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M5 10h10v4a5 5 0 0 1-5 5h0a5 5 0 0 1-5-5v-4z"/>
+        <path d="M15 11h2a2.5 2.5 0 0 1 0 5h-2.2"/>
+        <path d="M8 6.5c0-1 .7-1.5.7-2.5M12 6.5c0-1 .7-1.5.7-2.5"/>
+      </svg>
+    </span>
+    <div class="brand-text">
+      <strong>关键印尼语</strong>
+      <span>Key to Indonesian</span>
+    </div>
+  </div>
+
+  <div class="lobby-inner">
+    <div class="lobby-hero-head">
+      <h1>语言游戏厅</h1>
+      <p>Halo! 先练数字反应，再轻松开口</p>
+    </div>
+
+    <section class="paired-games" aria-label="数字听说游戏">
+      <article class="game-card">
+        <div class="game-tile" aria-hidden="true">
+          <span class="tile-dots"><i></i><i class="bar"></i><i class="ring"></i></span>
+          <span class="tile-num">1 · 2 · 3</span>
+        </div>
+        <h2>听音辨数</h2>
+        <p>听读音，写数字</p>
+        <a class="game-start" href="words.html?set=numbers&amp;view=listen">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.8 5.5a9 9 0 0 1 0 13"/></svg>
+          <span>开始听辨</span>
+        </a>
+      </article>
+
+      <article class="game-card">
+        <div class="game-tile" aria-hidden="true">
+          <span class="tile-dots is-terra"><i></i><i class="bar"></i><i class="soft"></i></span>
+          <span class="tile-num is-terra">Rp 25.000</span>
+        </div>
+        <h2>看数读音</h2>
+        <p>看数字，读出来</p>
+        <a class="game-start is-terra" href="words.html?set=numbers&amp;view=speak">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+          <span>开始朗读</span>
+        </a>
+      </article>
+    </section>
+
+    <section aria-labelledby="featured-scene-title">
+      <h2 class="lobby-section-title" id="featured-scene-title">热门实战场景</h2>
+      <article class="featured-scene">
+        <svg class="kawung-wm" viewBox="0 0 120 120" fill="currentColor" aria-hidden="true">
+          <circle cx="30" cy="30" r="18" fill="none" stroke="currentColor" stroke-width="3"/>
+          <circle cx="30" cy="30" r="4"/>
+          <circle cx="90" cy="30" r="18" fill="none" stroke="currentColor" stroke-width="3"/>
+          <circle cx="90" cy="30" r="4"/>
+          <circle cx="30" cy="90" r="18" fill="none" stroke="currentColor" stroke-width="3"/>
+          <circle cx="30" cy="90" r="4"/>
+          <circle cx="90" cy="90" r="18" fill="none" stroke="currentColor" stroke-width="3"/>
+          <circle cx="90" cy="90" r="4"/>
+          <circle cx="60" cy="60" r="20" fill="none" stroke="currentColor" stroke-width="3"/>
+          <circle cx="60" cy="60" r="5"/>
+        </svg>
+        <div class="featured-top">
+          <div>
+            <span class="featured-eyebrow">实战对话</span>
+            <h3>咖啡厅点单</h3>
+            <span class="featured-id" lang="id">Di kedai kopi</span>
+            <p class="featured-desc">11 句真实对话 · 点单、问价与找零</p>
+          </div>
+          <span class="featured-emblem" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 10h10v4a5 5 0 0 1-5 5h0a5 5 0 0 1-5-5v-4z"/>
+              <path d="M15 11h2a2.5 2.5 0 0 1 0 5h-2.2"/>
+              <path d="M8 6.5c0-1 .7-1.5.7-2.5M12 6.5c0-1 .7-1.5.7-2.5"/>
+              <line x1="4" y1="21" x2="17" y2="21"/>
+            </svg>
+          </span>
+        </div>
+        <div class="featured-foot">
+          <span class="featured-note">含逐句精学与听写</span>
+          <a class="featured-cta" href="cafe.html">进入场景 →</a>
+        </div>
+      </article>
+    </section>
+
+    <section aria-labelledby="more-games">
+      <h2 class="lobby-section-title" id="more-games">更多游戏</h2>
+      <ul class="game-shelf">
+        <li>
+          <span class="shelf-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6 12a6 6 0 1 1 11.4 2.6c-.7 1.4-2 2.2-2.7 3.7-.5 1-1.3 1.7-2.4 1.7-1.5 0-2.5-1.1-2.5-2.6"/>
+              <path d="M10 12a2 2 0 1 1 3.7 1c-.4.7-1.2 1.2-1.5 2"/>
+            </svg>
+          </span>
+          <div class="shelf-copy">
+            <h3>发音配对</h3>
+            <p>听辨字母与常用拼读</p>
+          </div>
+          <small>筹备中</small>
+        </li>
+        <li>
+          <span class="shelf-icon is-terra" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 4a2 2 0 1 1 2 2h2a2 2 0 0 1 2 2v3a2 2 0 1 0 0 4v3a2 2 0 0 1-2 2h-3a2 2 0 1 1-4 0H6a2 2 0 0 1-2-2v-3a2 2 0 1 1 0-4V8a2 2 0 0 1 2-2h3a2 2 0 1 1 5-2z"/>
+            </svg>
+          </span>
+          <div class="shelf-copy">
+            <h3>句子拼图</h3>
+            <p>组合词块说出完整句</p>
+          </div>
+          <small>筹备中</small>
+        </li>
+      </ul>
+    </section>
+  </div>
 </main>
+
 <nav class="sections" aria-label="板块导航">
-<a href="index.html" aria-current="location"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10h-6v-7H9v7H3z"/></svg><span>首页</span></a>
-<a href="alphabet.html"><svg viewBox="0 0 24 24" aria-hidden="true"><text x="1" y="18" fill="currentColor" stroke="none" font-size="17" font-weight="650">Aa</text></svg><span>字母与发音</span></a>
-<a href="words.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1zm0 0v14"/></svg><span>关键词汇</span></a>
-<a href="scenes.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 8 10-5 10 5-10 5zM3 12l9 5 9-5M3 16l9 5 9-5"/></svg><span>关键场景</span></a>
+  <a href="index.html" aria-current="location">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10.5 9-7 9 7V20a1 1 0 0 1-1 1h-5v-6.5h-6V21H4a1 1 0 0 1-1-1z"/></svg>
+    <span>首页</span>
+  </a>
+  <a href="alphabet.html">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="9" r="3.5"/><path d="M3.5 19.5a5.5 5.5 0 0 1 11 0"/><path d="M16.5 8.5a4 4 0 0 1 0 5"/><path d="M19 6a7.5 7.5 0 0 1 0 10"/></svg>
+    <span>字母与发音</span>
+  </a>
+  <a href="words.html">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C9.5 4.7 6 4.2 3 5.5v13c3-1.2 6.5-.8 9 1 2.5-1.8 6-2.2 9-1v-13c-3-1.3-6.5-.8-9 1z"/><line x1="12" y1="6.5" x2="12" y2="19.5"/></svg>
+    <span>关键词汇</span>
+  </a>
+  <a href="scenes.html">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9l-5 3.5V6z"/><line x1="8" y1="9" x2="16" y2="9"/><line x1="8" y1="13" x2="13" y2="13"/></svg>
+    <span>关键场景</span>
+  </a>
 </nav>
-</body></html>
+</body>
+</html>
