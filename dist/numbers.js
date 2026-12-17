@@ -80,6 +80,11 @@ function numberLesson(){
  if(view==='speak'){numberSpeaking(root);return}
  if(view==='listen'){numberDictation(root);return}
  if(view==='tens'||view==='scales'){const box=node('div','');box.className='wordRelated';for(const term of view==='tens'?['belas','puluh']:['ribu','juta']){const a=node('a',term+' 的场景用法');a.href=wordUrl('numbers',term);box.append(a)}root.append(box)}
+ if(view==='tens'){
+   const cta=document.createElement('a');cta.className='inline-game-cta';cta.href='number-games.html?game=defuse';
+   cta.innerHTML='<span>刚学完 belas / puluh？去《声波拆弹》测一测易混听辨</span><strong>开玩 →</strong>';
+   root.append(cta);
+ }
  if(view==='basic'){
    for(let n=0;n<=11;n++)row(root,n,full(n));
  }else if(view==='tens'){

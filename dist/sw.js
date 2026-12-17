@@ -1,4 +1,4 @@
-const SHELL_CACHE = 'kopi-shell-v2';
+const SHELL_CACHE = 'kopi-shell-v3';
 const AUDIO_CACHE = 'kopi-audio-v1';
 const CORE_URLS = [
   './',
@@ -10,11 +10,14 @@ const CORE_URLS = [
   './study.html',
   './scene.html',
   './games.html',
-  './site.css?v=variantA2',
-  './arcade/lobby.css?v=variantA2',
+  './number-games.html',
+  './site.css?v=variantA3',
+  './arcade/lobby.css?v=variantA3',
+  './number-games.css?v=variantA3',
   './speaking.css?v=variantA2',
   './scene.css?v=variantA2',
   './enhance.js?v=variantA2',
+  './number-games.js?v=variantA3',
   './manifest.json',
   './icon.svg'
 ];

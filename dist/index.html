@@ -9,8 +9,8 @@
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icon-192.png">
-  <link rel="stylesheet" href="site.css?v=variantA2">
-  <link rel="stylesheet" href="arcade/lobby.css?v=variantA2">
+  <link rel="stylesheet" href="site.css?v=variantA3">
+  <link rel="stylesheet" href="arcade/lobby.css?v=variantA3">
 </head>
 <body class="lobby-layout">
 <main class="lobby">
@@ -40,11 +40,12 @@
           <span class="tile-dots"><i></i><i class="bar"></i><i class="ring"></i></span>
           <span class="tile-num">1 · 2 · 3</span>
         </div>
+        <span class="card-micro-tag">4 关趣味闯关</span>
         <h2>听音辨数</h2>
-        <p>听读音，写数字</p>
+        <p>打地鼠 · 拆弹 · 砍价 · 收银</p>
         <a class="game-start" href="words.html?set=numbers&amp;view=listen">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.8 5.5a9 9 0 0 1 0 13"/></svg>
-          <span>开始听辨</span>
+          <span>进入闯关</span>
         </a>
       </article>
 
@@ -61,6 +62,16 @@
         </a>
       </article>
     </section>
+
+    <div class="quick-arcade" aria-label="听音闯关速达">
+      <span class="quick-arcade-label">听音闯关速达</span>
+      <div class="quick-chips">
+        <a class="quick-chip" href="number-games.html?game=mole&amp;from=home"><i>★</i> 打地鼠</a>
+        <a class="quick-chip is-terra" href="number-games.html?game=defuse&amp;from=home"><i>★★</i> 拆弹</a>
+        <a class="quick-chip" href="number-games.html?game=pasar&amp;from=home"><i>★★★</i> 砍价</a>
+        <a class="quick-chip is-terra" href="number-games.html?game=rush&amp;from=home"><i>★★★★</i> 极速收银</a>
+      </div>
+    </div>
 
     <section aria-labelledby="featured-scene-title">
       <h2 class="lobby-section-title" id="featured-scene-title">热门实战场景</h2>

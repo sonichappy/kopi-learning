@@ -397,3 +397,55 @@
 }
 .import-label input { display: none; }
 #backupStatus { margin: 8px 0 0; font-size: 0.82rem; color: var(--jade); font-weight: 650; }
+
+/* Home Card Micro Tag & Quick-Launch Arcade Strip */
+.paired-games { margin-bottom: 14px; }
+.card-micro-tag {
+  display: inline-block;
+  width: max-content;
+  padding: 2px 9px;
+  margin-bottom: 6px;
+  border-radius: 999px;
+  background: var(--leaf);
+  color: var(--jade);
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+.quick-arcade {
+  margin-bottom: 24px;
+}
+.quick-arcade-label {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 750;
+  color: var(--subtle);
+  margin: 0 0 8px 2px;
+}
+.quick-chips {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 2px 0 4px;
+  scrollbar-width: none;
+}
+.quick-chips::-webkit-scrollbar { display: none; }
+.quick-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: none;
+  min-height: 38px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  box-shadow: 0 2px 0 var(--lip);
+  color: var(--ink);
+  text-decoration: none;
+  font-size: 0.84rem;
+  font-weight: 750;
+  transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+.quick-chip i { font-style: normal; color: var(--jade); font-size: 0.78rem; }
+.quick-chip.is-terra i { color: var(--terra); }
+.quick-chip:active { transform: translateY(2px); box-shadow: 0 0 0 var(--lip); }
